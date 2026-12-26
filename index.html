@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>BLOODY CHRISTMAS 2 — Game Oleh M.R.F</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#05060c;font-family:"Courier New",ui-monospace,monospace;color:#fff3dc;touch-action:none}
+#stage{position:absolute;left:0;top:0;width:480px;height:320px;transform-origin:0 0;overflow:hidden;background:#000}
+#game{display:block;width:480px;height:320px;image-rendering:pixelated;image-rendering:crisp-edges}
+#game{image-rendering:pixelated}
+.layer{position:absolute;inset:0;pointer-events:none}
+#hud div{position:absolute;background:rgba(15,10,22,.82);border:1px solid #7a5a3a;border-radius:3px;font-size:8.5px;line-height:1.3;padding:3px 5px;font-weight:bold}
+#obj{left:4px;top:4px;max-width:215px}
+#ord{right:4px;top:4px;max-width:200px;text-align:right}
+#tray{right:4px;bottom:4px;max-width:250px;text-align:right}
+#room{left:4px;bottom:4px;color:#ffd27a}
+#hud div:empty{display:none}
+#prompt{position:absolute;transform:translate(-50%,-100%);background:#fff3dc;color:#2a1520;font-size:9px;font-weight:bold;padding:2px 5px;border-radius:3px;white-space:nowrap;display:none}
+#toast{position:absolute;pointer-events:none;left:50%;top:66px;transform:translateX(-50%);width:max-content;max-width:420px;background:#2a1520;border:1px solid #ffcf6b;padding:4px 8px;font-size:10px;font-weight:bold;text-align:center;display:none;z-index:40}
+#modals{position:absolute;inset:0;z-index:20}
+.modal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.dim{background:rgba(4,4,12,.72)}
+.box{background:#1d1426;border:2px solid #c98a4b;border-radius:5px;box-shadow:0 0 0 2px #3a1f22;padding:8px 10px;max-width:460px;max-height:310px;overflow-y:auto;font-size:10px;line-height:1.35;touch-action:pan-y}
+.box h2{font-size:13px;color:#ffcf6b;text-align:center;margin-bottom:5px}
+.box p{margin-bottom:4px}
+.btn{background:#3a2440;border:1px solid #8a6a8a;border-radius:3px;padding:4px 8px;margin:2px;cursor:pointer;text-align:center;font-weight:bold;font-size:10px}
+.btn.sel{background:#a52a35;border-color:#ffd27a;color:#fff}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
+.dlg{align-items:flex-end}
+.dlg .box{width:472px;margin-bottom:4px;display:flex;gap:8px;cursor:pointer;max-height:190px}
+.dlg canvas{width:64px;height:72px;image-rendering:pixelated;background:#35254a;border:1px solid #8a6a8a;flex:none}
+.dlg .nm{color:#ffcf6b;font-weight:bold;font-size:11px}
+.dlg .tx{font-size:11px;min-height:30px}
+.dlg .ch{display:flex;flex-wrap:wrap;margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:10px}
+td,th{border:1px solid #5a4060;padding:2px 4px;text-align:center}
+canvas.pt{image-rendering:pixelated}
+.card{background:#000;flex-direction:column;text-align:center}
+.card h1{font-size:24px;color:#e8404a;letter-spacing:2px}
+.card p{font-size:12px;color:#ffd9a0;margin-top:6px;padding:0 30px}
+#menu{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;z-index:10}
+#title{margin-top:12px;font-size:32px;font-weight:900;color:#ff3b45;letter-spacing:1px;text-shadow:2px 2px 0 #fff,4px 4px 0 #38070c,0 0 14px #000;white-space:nowrap}
+#author{margin-top:8px;font-size:13px;font-weight:bold;color:#fff;background:#14101ee6;border:1px solid #ffcf6b;border-radius:3px;padding:2px 10px}
+#menubtns{margin-top:auto;margin-bottom:8px;display:flex;flex-direction:column;align-items:center}
+#menubtns .btn{width:150px;margin:1.5px;padding:3px}
+.off{opacity:.4}
+#fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .5s;pointer-events:none;z-index:15}
+#touch{position:fixed;inset:0;pointer-events:none;display:none;z-index:50}
+.tb{position:absolute;pointer-events:auto;width:52px;height:52px;border-radius:12px;background:rgba(255,235,200,.18);border:2px solid rgba(255,235,200,.45);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;touch-action:none}
+.tb.on{background:rgba(255,200,100,.5)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="480" height="320"></canvas>
+  <div class="layer" id="hud"><div id="obj"></div><div id="ord"></div><div id="tray"></div><div id="room"></div></div>
+  <div class="layer"><div id="prompt"></div></div>
+  <div id="menu">
+    <div id="title">BLOODY CHRISTMAS 2</div>
+    <div id="author">Game Oleh M.R.F</div>
+    <div id="menubtns"></div>
+  </div>
+  <div id="fade"></div>
+  <div id="modals" style="pointer-events:none"></div>
+  <div id="toast"></div>
+</div>
+<div id="touch">
+  <div class="tb" data-k="up" style="left:62px;bottom:114px">▲</div>
+  <div class="tb" data-k="left" style="left:8px;bottom:60px">◀</div>
+  <div class="tb" data-k="right" style="left:116px;bottom:60px">▶</div>
+  <div class="tb" data-k="down" style="left:62px;bottom:6px">▼</div>
+  <div class="tb" data-k="act" style="right:14px;bottom:50px;width:70px;height:70px;border-radius:50%">E</div>
+  <div class="tb" data-k="book" style="right:96px;bottom:14px;font-size:11px">Buku</div>
+  <div class="tb" data-k="esc" style="right:96px;bottom:104px;font-size:11px">Pause</div>
+</div>
+
+<!-- ===================== DATA (tersangka, dialog, resep, peta) ===================== -->
+<script>
+const SUSPECTS = {
+ gus:{name:'Gus',shoes:'hitam',gloves:'merah',pickle:true,skin:'#e0a878',beard:'#8a4a2a',wide:1,
+  desc:'Sopir truk bertubuh besar, suaranya menggelegar.',why:'Datang dari arah kota sebelah, dan lengan kostumnya bernoda merah.',
+  talk:{1:['HO HO! Burger tengah malam, hadiah Natal terbaik!','Trukku terkubur salju sampai ke spion. Untung lampu kalian masih menyala.'],
+        2:['Noda ini saus tomat! Jangan lihat aku begitu.','Kalau mau curiga, lihat si Pete. Dari tadi melirik pintu terus.'],
+        3:['Aku tidak takut gelap. Cuma... tidak suka saja.','Si Walt mencatat nama kita semua. Orang waras buat apa begitu?']}},
+ pete:{name:'Pete',shoes:'hitam',gloves:'merah',pickle:false,skin:'#f2c8a0',glasses:true,
+  desc:'Akuntan muda berkacamata, kurus dan gugup.',why:'Memeluk tas penuh uang tunai dan tak mau melepasnya.',
+  talk:{1:['S-selamat Natal. Di sini hangat sekali, ya.','Aku ikut pawai karena disuruh kantor. Kostumnya gatal.'],
+        2:['Tas ini uang donasi pawai! Aku bendaharanya, sumpah.','Earl membawa pisau. Kalian tidak lihat? PISAU.'],
+        3:['Aku dengar langkah dekat ruang karyawan...','Jangan matikan lampunya lagi. Kumohon.']}},
+ earl:{name:'Earl',shoes:'hitam',gloves:'putih',pickle:true,skin:'#c98d62',beard:'#b8b8b8',glasses:false,
+  desc:'Pensiunan tentara, ketus tapi tajam mengamati.',why:'Menyimpan pisau ukir di saku dan menolak menjelaskan.',
+  talk:{1:['Hmph. Kopi jelek, tapi burgernya boleh.','Badai begini terakhir kulihat tahun 1989. Tak ada yang pulang sebelum pagi.'],
+        2:['Pisau ini untuk mengukir rusa buat cucuku. Selesai urusan.','Rudy tertawa waktu radio menyebut minimarket. Orang macam apa begitu?'],
+        3:['Jaga punggungmu, Nak.','Nick terlalu ramah. Di medan perang, yang begitu paling kuawasi.']}},
+ rudy:{name:'Rudy',shoes:'cokelat',gloves:'merah',pickle:true,skin:'#f0b890',rednose:true,
+  desc:'Pelawak pawai, tak bisa berhenti bercanda.',why:'Pernah bekerja di minimarket kota sebelah, dan tertawa di saat yang salah.',
+  talk:{1:['Kenapa Santa suka burger? Karena cerobong asap bikin lapar! Haha!','Nyalakan jukebox dong, sepi amat!'],
+        2:['Ya, aku pernah kerja di minimarket itu. Sudah berhenti sebelum kejadian!','Aku tertawa kalau gugup. Gus tuh yang nodanya mencurigakan.'],
+        3:['Kali ini aku tak punya lelucon.','Pete bilang dia bendahara. Bendahara kok gemetaran?']}},
+ walt:{name:'Walt',shoes:'cokelat',gloves:'putih',pickle:false,skin:'#e8bc96',mustache:'#3a2a20',glasses:true,
+  desc:'Pustakawan pendiam, rapi dan teliti.',why:'Diam-diam menulis tentang semua orang di buku kecil.',
+  talk:{1:['Terima kasih. Tolong jangan terlalu ramai musiknya.','Saya suka memperhatikan orang. Kebiasaan lama.'],
+        2:['Catatan ini bahan novel. Bukan daftar korban.','Nick tahu nama Anda sebelum Anda memperkenalkan diri, bukan?'],
+        3:['Perhatikan hal kecil, Nona. Orang lupa menyembunyikan kebiasaan.','Saya mendengar Earl keluar meja dua kali.']}},
+ nick:{name:'Nick',shoes:'cokelat',gloves:'putih',pickle:true,skin:'#eab08a',beard:'#ffffff',wide:1,
+  desc:'Santa mal berjanggut asli, ramah sekali.',why:'Tahu nama Nina sebelum diberi tahu dan selalu ingin membantu di dapur.',
+  talk:{1:['Selamat Natal, Nina! Semoga kamu masuk daftar anak baik.','Butuh bantuan di dapur? Tidak? Baiklah, baiklah.'],
+        2:['Namamu? Tertulis di celemekmu, Sayang.','Walt menulis terus. Saya jadi tidak enak.'],
+        3:['Tetap tenang. Fajar pasti datang.','Rudy tadi ke arah belakang. Atau mungkin saya salah lihat.']}}
+};
+const IDS = Object.keys(SUSPECTS);
+
+const ING = {roti:['Roti','#d99a4e'],patty:['Patty','#6b3a22'],keju:['Keju','#ffc928'],sayur:['Sayur','#5fbf4a'],acar:['Acar','#2f7d32'],saus:['Saus','#d4342c']};
+const RECIPES = {
+ klasik:['roti','patty','acar','saus','roti'],
+ keju:['roti','patty','keju','acar','saus','roti'],
+ pohon:['roti','sayur','patty','acar','saus','roti'],
+ salju:['roti','patty','keju','sayur','acar','roti']
+};
+const RECIPE_NAMES = {klasik:'Burger Klasik',keju:'Burger Keju',pohon:'Burger Pohon Natal',salju:'Burger Salju'};
+const DRINKS = {soda:'Soda',cokelat:'Cokelat Panas'};
+const GUEST_ORDERS = {
+ gus:['klasik',false,null], pete:['keju',true,null], earl:['pohon',false,'cokelat'],
+ rudy:['salju',true,'soda'], walt:['klasik',false,'cokelat'], nick:['keju',true,'cokelat']
+};
+
+const DRIVE = {
+ 1:{name:'Bu Marge (tukang pos)',color:'#3d6fb0',order:['keju',false,'cokelat'],
+    hello:'Selamat malam, Sayang! Aku kejebak di jalur drive-thru. Satu pesanan hangat, ya.',
+    bye:'Lezat! Aku tidur di mobil saja. Kunci pintu belakangmu kalau sudah larut.',note:'Bu Marge: "Kunci pintu belakangmu kalau sudah larut."'},
+ 2:{name:'Pria Bertopeng Ski',color:'#2b2b33',order:['klasik',false,'soda'],
+    hello:'...Burger. Soda. Jangan tanya kenapa aku pakai topeng.',
+    bye:'Aku lihat Santa dekat tempat sampah. Sarung tangannya... gelap, aku tak yakin. Tapi orang tak bisa pura-pura soal makanan. Lihat piring mereka.',note:'Pria bertopeng: "Orang tak bisa pura-pura soal makanan. Lihat piring mereka." (Warna yang ia lihat tidak jelas.)'},
+ 3:{name:'Nenek Berlentera',color:'#6a3d7a',order:['pohon',false,null],
+    hello:'Cucuku, lampumu berkedip seperti malam di minimarket itu...',
+    bye:'Dulu mereka menemukan tiga hal: jejak, benang, dan sisa makan. Cocokkan ketiganya. Atau... mungkin aku cuma nenek pikun.',note:'Nenek: "Jejak, benang, sisa makan. Cocokkan ketiganya."'}
+};
+
+/* ---------- PETA (koordinat tile) ---------- */
+const MAPW=33, MAPH=22;
+const ROOMS = [
+ {n:'Parkiran',x:0,y:0,w:3,h:22,f:'snow'},{n:'Parkiran',x:3,y:16,w:30,h:5,f:'snow'},
+ {n:'Kantor',x:4,y:1,w:4,h:5,f:'carpet'},{n:'Ruang Freezer',x:9,y:1,w:5,h:5,f:'ice'},
+ {n:'Ruang Karyawan',x:15,y:1,w:7,h:5,f:'wood2'},{n:'Toilet',x:23,y:1,w:9,h:5,f:'tile'},
+ {n:'Dapur',x:4,y:7,w:10,h:8,f:'checker'},{n:'Meja Kasir',x:14,y:7,w:1,h:8,f:'checker'},
+ {n:'Ruang Makan',x:15,y:7,w:10,h:8,f:'wood'},{n:'Area Bermain',x:26,y:7,w:6,h:8,f:'play'}
+];
+const DOORS = [[5,6],[11,6],[18,6],[24,6],[6,15],[19,15],[20,15],[25,9],[25,10],[25,11],[25,12]];
+/* [jenis, x, y, lebar, tinggi, padat] */
+const OBJECTS = [
+ ['meja',6,7,2,1,1],['grill',8,7,2,1,1],['fryer',12,7,2,1,1],['drink',13,11,1,1,1],['trash',4,14,1,1,1],
+ ['lemari',4,12,1,1,1],['island',7,10,4,1,1],
+ ['counter',14,7,1,2,1],['kasir',14,9,1,1,1],['counter',14,10,1,3,1],
+ ['jukebox',15,7,1,1,1],['tree',22,7,1,1,1],
+ ['table',17,9,1,1,1],['table',20,9,1,1,1],['table',23,9,1,1,1],['table',17,12,1,1,1],['table',20,12,1,1,1],['table',23,12,1,1,1],
+ ['balls',29,8,3,3,1],['slide',27,12,2,2,1],['horse',30,13,1,1,1],
+ ['desk',4,1,2,1,1],['cabinet',7,1,1,2,1],
+ ['shelf',9,1,2,1,1],['shelf',13,1,1,3,1],
+ ['locker',15,1,3,1,1],['toolbox',20,1,1,1,1],['fuse',21,1,1,1,1],['bench',16,4,3,1,1],
+ ['sink',23,1,2,1,1],['stall',27,1,1,2,1],['stall',29,1,1,2,1],['closet',31,1,1,1,1],
+ ['dumpster',4,18,2,1,1],['van',26,17,3,2,1],['car',11,19,3,1,1],['car',17,19,3,1,1],['lamp',9,17,1,1,1],['lamp',23,17,1,1,1]
+];
+const SEATS = {gus:[16,9],pete:[19,9],earl:[22,9],rudy:[16,12],walt:[19,12],nick:[22,12]};
+const CHASE_PATH = [[22,13],[14,13],[13,13],[11,12],[11,8],[11,6],[11,3],[11,8],[11,12],[13,13],[14,13],[19,13]];
+
+/* musik orisinal: [nada MIDI (0=jeda), ketukan] */
+const SONGS = {
+ hangat:{bpm:112,wave:'triangle',notes:[[72,1],[76,1],[79,1],[76,1],[77,1.5],[76,.5],[74,2],[71,1],[74,1],[77,1],[74,1],[76,3],[0,1],[72,1],[76,1],[79,1],[84,1],[83,1.5],[81,.5],[79,2],[77,1],[74,1],[76,1],[71,1],[72,3],[0,1]],bass:[48,53,55,48,48,52,55,48]},
+ lonceng:{bpm:136,wave:'sine',notes:[[79,.5],[83,.5],[86,1],[83,1],[81,.5],[79,.5],[76,1],[79,2],[81,.5],[83,.5],[81,1],[78,1],[74,1],[79,3],[0,1],[86,1],[84,.5],[83,.5],[81,1],[79,1],[76,1],[78,1],[79,2]],bass:[43,48,50,43,47,48,50,43]},
+ curiga:{bpm:80,wave:'triangle',notes:[[69,1],[0,1],[72,1],[71,1],[68,2],[0,2],[69,1],[76,1],[75,2],[0,2],[65,1],[64,3],[0,2]],bass:[45,45,44,45,41,40]},
+ gelap:{bpm:54,wave:'sine',notes:[[0,3],[76,.5],[0,3],[75,.5],[0,4],[64,1],[0,4]],bass:[33,33,32,34]}
+};
+</script>
+
+<!-- ===================== LOGIKA ===================== -->
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const cv=$('game'), ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=false;
+const darkCv=document.createElement('canvas'); darkCv.width=480; darkCv.height=320; const dctx=darkCv.getContext('2d');
+const T=32, SAVE='bc2_save', SET='bc2_set';
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- penyimpanan ---------- */
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+const settings=Object.assign({music:6,sfx:7,flicker:true,touch:('ontouchstart' in window)},lsGet(SET)||{});
+
+/* ---------- audio (Web Audio) ---------- */
+const Audio2={c:null,song:null,idx:0,next:0,beat:0,bi:0,
+ init(){
+  if(this.c){if(this.c.state==='suspended')this.c.resume();return}
+  const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+  const c=this.c=new AC();
+  this.mg=c.createGain(); this.sg=c.createGain(); this.mg.connect(c.destination); this.sg.connect(c.destination);
+  const len=c.sampleRate*2, buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  this.noise=buf;
+  const loop=(type,freq)=>{const s=c.createBufferSource();s.buffer=buf;s.loop=true;const f=c.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(this.sg);s.start();return{g,f}};
+  this.sizzle=loop('highpass',4200); this.wind=loop('lowpass',380);
+  this.vol();
+ },
+ vol(){if(!this.c)return;this.mg.gain.value=settings.music/10*.5;this.sg.gain.value=settings.sfx/10*.8},
+ tone(f,dur,type='square',v=.15,delay=0,out){
+  if(!this.c)return;const c=this.c,t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(out||this.sg);o.start(t);o.stop(t+dur+.05);
+ },
+ burst(dur,freq,v,delay=0){
+  if(!this.c)return;const c=this.c,t=c.currentTime+delay,s=c.createBufferSource();s.buffer=this.noise;
+  const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;const g=c.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  s.connect(f);f.connect(g);g.connect(this.sg);s.start(t,Math.random());s.stop(t+dur);
+ },
+ sfx(n){
+  if(!this.c)return;
+  const m={
+   blip:()=>this.tone(660,.06,'square',.06), ok:()=>{this.tone(784,.1,'triangle',.2);this.tone(1175,.18,'triangle',.2,.09)},
+   bad:()=>this.tone(140,.25,'sawtooth',.15), ding:()=>{this.tone(1568,.7,'sine',.2);this.tone(2093,.5,'sine',.08,.02)},
+   put:()=>this.burst(.25,2500,.35), door:()=>{this.burst(.35,300,.8);this.tone(80,.3,'sine',.3)},
+   knock:()=>{for(let i=0;i<3;i++)this.burst(.09,180,1.4,i*.22)}, radio:()=>{this.burst(.6,1800,.3);this.tone(900,.1,'square',.08,.6)},
+   clue:()=>{[523,659,622].forEach((f,i)=>this.tone(f,.5,'triangle',.18,i*.14))},
+   heart:()=>{this.tone(55,.16,'sine',.6);this.tone(48,.2,'sine',.45,.2)},
+   scare:()=>{this.tone(110,1.2,'sawtooth',.18);this.tone(116,1.2,'sawtooth',.18);this.burst(.8,900,.5)},
+   giggle:()=>{[1200,1400,1100,1300].forEach((f,i)=>this.tone(f,.08,'sine',.06,i*.11))},
+   step:()=>this.burst(.05,500,.12), thump:()=>this.burst(.4,120,1.5)
+  }; m[n]&&m[n]();
+ },
+ play(name){if(this.song===name)return;this.song=name;this.idx=0;this.bi=0;this.beat=0;this.next=0},
+ tick(){
+  const c=this.c; if(!c||!this.song)return; const s=SONGS[this.song];
+  if(this.next<c.currentTime)this.next=c.currentTime+.05;
+  while(this.next<c.currentTime+.25){
+   const [n,b]=s.notes[this.idx], dur=b*60/s.bpm, delay=this.next-c.currentTime;
+   const hz=m=>440*Math.pow(2,(m-69)/12);
+   if(n){this.tone(hz(n),dur*1.3,s.wave,.13,delay,this.mg); if(this.song==='lonceng'||this.song==='hangat')this.tone(hz(n+12),dur*.6,'sine',.025,delay,this.mg)}
+   if(this.beat<=0){this.tone(hz(s.bass[this.bi%s.bass.length]),60/s.bpm*3.5,'sine',.16,delay,this.mg);this.bi++;this.beat+=4}
+   this.beat-=b; this.next+=dur; this.idx=(this.idx+1)%s.notes.length;
+  }
+ }
+};
+
+/* ---------- status ---------- */
+let S=null;              // data yang disimpan
+let G={};                // data sementara per babak
+let scene='menu', time=0, timers=[], stack=[], busy=0;
+const held={up:false,down:false,left:false,right:false,act:false};
+const P={x:0,y:0,dir:'down',walk:0};
+
+function newState(){
+ const culprit=rnd(IDS);
+ return{babak:1,culprit,missing:rnd(IDS.filter(i=>i!==culprit)),known:{},ev:[false,false,false],served:{},crossed:{},notes:[],benny:false,found:false,key:false,crowbar:false,jukebox:0};
+}
+function save(){lsSet(SAVE,{s:S})}
+function loadSave(){
+ const d=lsGet(SAVE); const s=d&&d.s;
+ if(!s||!SUSPECTS[s.culprit]||!SUSPECTS[s.missing]||s.culprit===s.missing||!(s.babak>=1&&s.babak<=4))return null;
+ return JSON.parse(JSON.stringify(s));
+}
+function note(t){if(!S.notes.includes(t)){S.notes.push(t);toast('📓 Dicatat di buku');}}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+/* teks bukti selalu dibentuk dari ciri pelaku */
+function evidenceText(i,c=S.culprit){
+ const s=SUSPECTS[c];
+ return [
+  `Jejak sepatu di pintu belakang meninggalkan goresan semir ${s.shoes.toUpperCase()}. Pemiliknya bersepatu ${s.shoes}.`,
+  `Serat benang ${s.gloves.toUpperCase()} tersangkut di kotak sekring. Pelakunya bersarung tangan ${s.gloves}.`,
+  s.pickle?'Sisa burger di kantor: acarnya DIMAKAN habis duluan, bahkan minta tambah. Pelakunya SUKA acar.'
+          :'Sisa burger di kantor: semua acar DISISIHKAN di atas bungkusnya. Pelakunya TIDAK SUKA acar.'
+ ][i];
+}
+
+/* ---------- peta ---------- */
+let grid=[], roomAt=[], objSolid=[];
+function buildMap(){
+ for(let y=0;y<MAPH;y++){grid[y]=Array(MAPW).fill(1);roomAt[y]=Array(MAPW).fill(null);objSolid[y]=Array(MAPW).fill(0)}
+ for(const r of ROOMS)for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){grid[y][x]=0;roomAt[y][x]=r}
+ for(const [x,y] of DOORS){grid[y][x]=0;roomAt[y][x]={n:'Pintu',f:'door'}}
+ for(const [,x,y,w,h,s] of OBJECTS)if(s)for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)objSolid[j][i]=1;
+}
+const inChase=()=>!!G.chase;
+function guestHere(id){
+ if(inChase())return false;
+ if(S.babak>=3&&S.missing===id&&!S.found)return false;
+ return true;
+}
+function solidTile(tx,ty){
+ if(tx<0||ty<0||tx>=MAPW||ty>=MAPH)return true;
+ if(grid[ty][tx]||objSolid[ty][tx])return true;
+ if(!S)return false;
+ for(const id of IDS){const [x,y]=SEATS[id];if(x===tx&&y===ty&&guestHere(id))return true}
+ if(S.babak===1&&tx===10&&ty===12)return true;
+ return false;
+}
+function canStand(x,y){
+ for(const [dx,dy] of [[-8,-10],[8,-10],[-8,1],[8,1],[0,-10],[0,1]])
+  if(solidTile(Math.floor((x+dx)/T),Math.floor((y+dy)/T)))return false;
+ return true;
+}
+function place(tx,ty){P.x=tx*T+16;P.y=ty*T+24}
+
+/* ---------- UI: modal, dialog, pilihan ---------- */
+const modals=$('modals');
+function refreshModalPointer(){modals.style.pointerEvents=stack.length?'auto':'none'}
+function openModal(html,opt={}){
+ const el=document.createElement('div');el.className='modal '+(opt.cls||'dim');el.innerHTML=html;modals.appendChild(el);
+ const m=Object.assign({el,sel:0,closable:false,live:false},opt);stack.push(m);refreshModalPointer();paintSel(m);return m;
+}
+function closeModal(m){const i=stack.indexOf(m);if(i<0)return;stack.splice(i,1);m.el.remove();refreshModalPointer();if(m.onClose)m.onClose()}
+function btns(m){return [...m.el.querySelectorAll('.btn')]}
+function paintSel(m,scroll){const b=btns(m);if(!b.length)return;m.sel=(m.sel+b.length)%b.length;b.forEach((e,i)=>e.classList.toggle('sel',i===m.sel));if(scroll)b[m.sel].scrollIntoView({block:'nearest'})}
+function bind(m,map){ // map: aksi untuk [data-a]
+ m.el.onclick=e=>{const b=e.target.closest('[data-a]');if(!b){if(m.onTap)m.onTap();return}
+  Audio2.init();Audio2.sfx('blip');const i=btns(m).indexOf(b);if(i>=0){m.sel=i;paintSel(m)}const [a,v]=b.dataset.a.split(':');map[a]&&map[a](v)};
+}
+const lookOf=who=>{
+ if(who==='Nina')return NINA; if(who==='Benny')return BENNY;
+ const id=IDS.find(i=>SUSPECTS[i].name===who); return id?santaLook(id):null;
+};
+function dialog(who,text,options){
+ return new Promise(res=>{
+  const look=lookOf(who);
+  const m=openModal(`<div class="box">${look?'<canvas width="32" height="36"></canvas>':''}<div style="flex:1"><div class="nm">${who}</div><div class="tx"></div><div class="ch"></div></div></div>`,{cls:'dlg'});
+  if(look){const c=m.el.querySelector('canvas').getContext('2d');drawPerson(c,16,44,2,look,'down',0)}
+  const tx=m.el.querySelector('.tx'),ch=m.el.querySelector('.ch');
+  let n=0,done=false;
+  const finish=()=>{done=true;tx.textContent=text;if(options){ch.innerHTML=options.map((o,i)=>`<div class="btn" data-a="p:${i}">${o}</div>`).join('');paintSel(m)}else ch.innerHTML='<span style="color:#aa90b0;margin-left:auto">▼ E / ketuk</span>'};
+  m.update=dt=>{if(done)return;n+=dt*70;tx.textContent=text.slice(0,n|0);if(n>=text.length)finish()};
+  const advance=()=>{if(!done)finish();else if(!options){closeModal(m);res()}};
+  m.onTap=advance; m.onAct=()=>{if(!done||!options){advance();return true}return false};
+  bind(m,{p:v=>{closeModal(m);res(+v)}});
+ });
+}
+const say=(who,text)=>dialog(who,text);
+async function talkSeq(list){for(const [w,t] of list)await say(w,t)}
+const wait=s=>new Promise(r=>timers.push({t:s,r}));
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';G.toastT=2.6}
+async function card(title,sub,sec=2.6){const m=openModal(`<h1>${title}</h1><p>${sub}</p>`,{cls:'card'});await wait(sec);closeModal(m)}
+async function fade(on){$('fade').style.opacity=on?1:0;await wait(.5)}
+/* G diganti saat babak/sesi direset, jadi rantai lama tidak boleh mengurangi busy milik sesi baru */
+async function run(fn){const g=G;busy++;await fn();if(g===G)busy--}
+
+/* ---------- alur babak ---------- */
+function resetRuntime(){
+ timers=[];stack=[];busy=0;modals.innerHTML='';refreshModalPointer();
+ $('fade').style.opacity=0;$('toast').style.display='none';$('prompt').style.display='none';
+ for(const k in held)held[k]=false;
+ G={tray:{burger:null,fries:false,drink:null},orders:[],grill:[null,null],fryer:[null,null],patty:0,fries:0,queue:[],car:null,chase:null,hidden:false,talked:{},delivered:0,driveDone:false,ambient:8,toastT:0,flick:0};
+}
+function startGame(state){
+ resetRuntime();S=state;scene='play';$('menu').style.display='none';
+ startBabak(S.babak);
+}
+function startBabak(n){
+ const keep=G.tray; resetRuntime(); G.tray=keep||G.tray;
+ S.babak=n;
+ if(n>=2)IDS.forEach(i=>S.served[i]=true);
+ save();
+ P.dir='down';
+ run([null,babak1,babak2,babak3,babak4][n]);
+}
+function makeOrder(target,def){const [r,f,d]=def;return{target,recipe:r,fries:f,drink:d}}
+function nextGuestOrders(){
+ const max=G.delivered===0?1:2;
+ while(G.orders.filter(o=>o.target!=='drive').length<max&&G.queue.length){
+  const id=G.queue.shift();G.orders.push(makeOrder(id,GUEST_ORDERS[id]));
+  if(G.delivered>0)toast(`Pesanan baru dari ${SUSPECTS[id].name}!`);
+ }
+}
+function arriveDrive(){
+ const d=DRIVE[S.babak];G.car={y:MAPH*T+20,color:d.color};
+ G.orders.push(makeOrder('drive',d.order));Audio2.sfx('ding');toast('🚗 Ada mobil di jendela drive-thru!');
+}
+async function babak1(){
+ Audio2.play(['hangat','lonceng','hangat'][S.jukebox]);
+ place(8,9);
+ await card('BABAK 1','Hangat · Malam Natal di Jingle Burger, Alaska');
+ await talkSeq([
+  ['Benny','Nina! Lihat itu. Badai menutup jalan raya, dan enam Santa dari pawai terdampar di sini.'],
+  ['Nina','Enam Santa kelaparan. Malam Natal terbaik sepanjang karierku.'],
+  ['Benny','Masak patty di PANGGANGAN, rakit di MEJA RAKIT sesuai urutan di kanan atas, lalu antar ke meja tamu.'],
+  ['Benny','Kentang dari PENGGORENG, minuman dari MESIN di dekat kasir. Salah rakit? Buang saja ke tempat sampah.'],
+  ['Benny','Dan ajak mereka ngobrol! Pakai "Amati" kalau penasaran. Tab untuk buku catatan.']
+ ]);
+ G.queue=[...IDS];nextGuestOrders();
+}
+async function endBabak1(){
+ await wait(1);Audio2.sfx('radio');
+ await talkSeq([
+  ['Radio Polisi','...ulangi, tersangka penyerangan kabur mengenakan KOSTUM SANTA, terakhir terlihat di jalan raya utara...'],
+  ['Nina','Jalan raya utara itu... di depan restoran ini.'],
+  ['Benny','Pasti sudah jauh. Aku buang sampah dulu ke belakang, ya. Dua menit.']
+ ]);
+ await fade(true);Audio2.sfx('door');await wait(.6);await fade(false);
+ startBabak(2);
+}
+async function babak2(){
+ Audio2.play('curiga');place(8,9);
+ await card('BABAK 2','Curiga · Dua puluh menit kemudian');
+ await talkSeq([
+  ['Nina','Benny belum kembali. Buang sampah tidak mungkin selama ini.'],
+  ['Radio Polisi','...pelaku diduga berlindung dari badai. Jangan konfrontasi sendirian. Bantuan tiba saat fajar.'],
+  ['Nina','Salah satu dari enam tamuku... Aku harus periksa PARKIRAN lewat pintu belakang, sambil tetap melayani.']
+ ]);
+ const two=IDS.slice().sort(()=>Math.random()-.5).slice(0,2);
+ G.orders=two.map(i=>makeOrder(i,GUEST_ORDERS[i]));
+ arriveDrive();
+}
+function babak2Done(){return S.ev[0]&&Object.keys(G.talked).length>=3&&G.orders.length===0}
+async function endBabak2(){
+ await wait(.6);
+ await talkSeq([
+  ['Gus','Sudah cukup! Koki itu hilang, dan salah satu dari kita pelakunya!'],
+  ['Pete','J-jangan tunjuk aku!'],['Earl','Semua duduk. Tangan di atas meja.'],
+  ['Rudy','Santai, Kek, nanti janggutmu rontok...'],['Walt','Tidak lucu.'],['Nick','Teman-teman, ini malam Natal...']
+ ]);
+ Audio2.sfx('thump');await fade(true);await wait(.8);
+ startBabak(3);
+}
+async function babak3(){
+ Audio2.play('gelap');place(16,13);
+ const m=SUSPECTS[S.missing].name;
+ await card('BABAK 3','Gelap · Listrik mulai tidak stabil');
+ Audio2.sfx('scare');
+ await talkSeq([
+  ['Nina','Lampunya mati sebentar... lalu menyala. Tunggu.'],
+  ['Nina',`Kursi ${m} kosong. ${m} menghilang!`],
+  ['Nina','Aku harus cari petunjuk: RUANG KARYAWAN tempat sekring, dan KANTOR. Mungkin Benny dan tamu itu masih bisa ditemukan.'],
+  ['Nina','Kalau sudah yakin, aku hubungi sheriff lewat RADIO di meja kasir dan menuduh.']
+ ]);
+ S.found=false;arriveDrive();
+}
+async function babak4(){
+ Audio2.play('curiga');place(16,13);P.dir='right';
+ await card('BABAK 4','Tuduhan · Satu nama. Tidak bisa ditarik kembali.');
+ let pick=null;
+ while(!pick){
+  await say('Nina','Semua berkumpul. Aku sudah memperhatikan kalian sepanjang malam. Pelakunya adalah...');
+  const id=await accuseScreen();
+  const c=await dialog('Nina',`Aku menuduh ${SUSPECTS[id].name}. Yakin?`,['Yakin','Pikir lagi']);
+  if(c===0)pick=id;
+ }
+ const sus=SUSPECTS[S.culprit];
+ if(pick!==S.culprit){
+  Audio2.play('gelap');
+  await say(SUSPECTS[pick].name,'Aku?! Kamu salah besar, Nak!');
+  Audio2.sfx('thump');await fade(true);Audio2.sfx('scare');await wait(1);
+  await say('???',`Terima kasih sudah menunjuk orang lain, Nina.`);
+  await say('Nina',`Suara itu... ${sus.name}!`);
+  return gameOver();
+ }
+ await talkSeq([
+  [sus.name,'...Pintar sekali. Seharusnya kamu tetap di belakang panggangan saja.'],
+  ['Nina','(Lampu padam! Aku harus sembunyi di LEMARI DAPUR, tunggu dia masuk FREEZER, lalu kunci pintunya.)']
+ ]);
+ startChase();
+}
+function startChase(){
+ const [x,y]=CHASE_PATH[0];
+ G.chase={x:x*T+16,y:y*T+24,i:1,wait:4.5,beat:0,dir:'left',walk:0};
+ G.hidden=false;place(13,12);P.dir='left';Audio2.play('gelap');
+ toast('Sembunyi di lemari dapur (kiri bawah dapur)!');
+}
+async function caught(){
+ Audio2.sfx('scare');await fade(true);await wait(.6);await fade(false);
+ const c=await dialog('Nina','(Dia melihatku... aku berhasil lolos sesaat. Coba lagi, lebih hati-hati.)',['Coba lagi','Menu utama']);
+ if(c===1)return toMenu();
+ startChase();
+}
+async function win(){
+ G.chase.locked=true;Audio2.sfx('door');
+ const sus=SUSPECTS[S.culprit];
+ await say('Nina','KLIK. Palang pintu freezer terkunci.');
+ Audio2.sfx('knock');
+ await say(sus.name,'BUKA! Kamu tidak bisa mengurungku di sini!');
+ await say('Nina','Kamu punya mantel Santa yang tebal. Tunggu sheriff sampai pagi.');
+ const perfect=S.ev.every(Boolean)&&S.benny&&S.found;
+ Audio2.play(perfect?'lonceng':'hangat');
+ await fade(true);G.chase=null;G.dawn=true;scene='ending';await fade(false);
+ await card('FAJAR','Badai reda. Lampu biru sheriff muncul di ujung jalan.');
+ if(perfect)await talkSeq([
+  ['Benny','Lain kali... kamu yang buang sampah.'],
+  ['Nina','Sepakat. Selamat Natal, Benny.'],
+  [SUSPECTS[S.missing].name,'Selamat Natal, Nina. Burger pagi ini aku yang traktir.']
+ ]);
+ else await talkSeq([['Nina',S.benny?'Aku selamat. Benny juga. Tapi malam ini masih menyisakan tanda tanya.':'Aku selamat. Sheriff akan mencari Benny... semoga ia baik-baik saja.']]);
+ lsDel(SAVE);
+ endScreen(perfect?'✨ NATAL SEMPURNA ✨':'SELAMAT',
+  perfect?'Pelaku tertangkap, tiga bukti lengkap, Benny dan tamu yang hilang selamat.':
+  `Kamu bertahan sampai fajar.<br>Untuk Natal Sempurna: bukti ${S.ev.filter(Boolean).length}/3 · Benny ${S.benny?'✔':'✘'} · tamu hilang ${S.found?'✔':'✘'}`,
+  [['menu','Menu Utama']]);
+}
+function gameOver(){
+ endScreen('GAME OVER',`Kamu salah menuduh. Pelaku sebenarnya, ${SUSPECTS[S.culprit].name}, bergerak dalam gelap.`,[['retry','Ulang dari Babak 4'],['menu','Menu Utama']]);
+}
+function endScreen(title,text,opts){
+ const m=openModal(`<div class="box" style="width:340px;text-align:center"><h2 style="font-size:18px">${title}</h2><p>${text}</p><div class="row">${opts.map(o=>`<div class="btn" data-a="${o[0]}">${o[1]}</div>`).join('')}</div></div>`);
+ bind(m,{menu:toMenu,retry:()=>{const s=loadSave()||Object.assign(S,{babak:4});startGame(s)}});
+}
+
+/* ---------- panel: tuduhan, amati, buku ---------- */
+function accuseScreen(){
+ return new Promise(res=>{
+  const list=IDS.filter(guestHere);
+  const m=openModal(`<div class="box" style="width:440px"><h2>SIAPA PELAKUNYA?</h2><div class="row">${list.map(i=>`<div class="btn" data-a="p:${i}" style="width:128px"><canvas class="pt" width="32" height="44" style="width:48px;height:66px" data-s="${i}"></canvas><br>${SUSPECTS[i].name}</div>`).join('')}</div><div class="row"><div class="btn" data-a="book">📓 Buka Buku Catatan</div></div></div>`);
+  drawPortraits(m.el);
+  bind(m,{p:id=>{closeModal(m);res(id)},book:()=>notebook()});
+ });
+}
+function drawPortraits(el){el.querySelectorAll('canvas[data-s]').forEach(c=>drawPerson(c.getContext('2d'),16,43,2,santaLook(c.dataset.s),'down',0))}
+function observe(id){
+ const s=SUSPECTS[id];
+ const k=S.known[id]=S.known[id]||{};k.shoes=s.shoes;k.gloves=s.gloves;
+ let plate='Belum makan. Antar pesanannya dulu.';
+ if(S.served[id]){k.pickle=s.pickle;plate=s.pickle?'Acarnya DIMAKAN duluan sampai habis → SUKA acar.':'Acarnya DISISIHKAN ke tepi piring → TIDAK SUKA acar.'}
+ toast('📓 Ciri dicatat');
+ const m=openModal(`<div class="box" style="width:430px"><h2>Mengamati ${s.name}</h2><div style="display:flex;gap:10px"><canvas class="pt" width="32" height="44" style="width:128px;height:176px;background:#35254a;flex:none" data-s="${id}"></canvas><div><p>${s.desc}</p><p><b>Mencurigakan:</b> ${s.why}</p><p><b>Sepatu:</b> ${cap(s.shoes)} <span style="display:inline-block;width:12px;height:8px;background:${s.shoes==='hitam'?'#141418':'#9a5a28'};border:1px solid #fff"></span></p><p><b>Sarung tangan:</b> ${cap(s.gloves)} <span style="display:inline-block;width:10px;height:10px;background:${s.gloves==='merah'?'#ff3030':'#fff'};border:1px solid #888"></span></p><p><b>Piring:</b> ${plate}</p></div></div><div class="row"><div class="btn" data-a="x">Tutup</div></div></div>`,{closable:true});
+ drawPortraits(m.el);
+ return new Promise(res=>{m.onClose=res;bind(m,{x:()=>closeModal(m)})});
+}
+function notebook(tab='s'){
+ const old=stack.find(m=>m.book);if(old)closeModal(old);
+ let body='';
+ if(tab==='s'){
+  body='<table><tr><th>Tersangka</th><th>Sepatu</th><th>Sarung</th><th>Acar</th></tr>'+IDS.map(i=>{const k=S.known[i]||{},c=S.crossed[i];
+   const miss=S.babak>=3&&S.missing===i&&!S.found;
+   return `<tr style="${c?'opacity:.4;text-decoration:line-through':''}"><td><div class="btn" data-a="c:${i}">${SUSPECTS[i].name}${miss?' (hilang)':''}</div></td><td>${k.shoes?cap(k.shoes):'?'}</td><td>${k.gloves?cap(k.gloves):'?'}</td><td>${k.pickle===undefined?'?':k.pickle?'Suka':'Tidak'}</td></tr>`}).join('')+'</table><p style="color:#aa90b0">Pilih nama untuk mencoret / membatalkan.</p>';
+ }else if(tab==='b'){
+  body=['Jejak sepatu','Serat sarung tangan','Sisa burger'].map((n,i)=>`<p><b style="color:#ffcf6b">${i+1}. ${n}:</b> ${S.ev[i]?evidenceText(i):'belum ditemukan'}</p>`).join('');
+ }else body=S.notes.length?S.notes.map(n=>`<p>• ${n}</p>`).join(''):'<p>Belum ada catatan.</p>';
+ const m=openModal(`<div class="box" style="width:440px;height:290px"><h2>📓 BUKU CATATAN NINA</h2><div class="row"><div class="btn" data-a="t:s">Tersangka</div><div class="btn" data-a="t:b">Bukti (${S.ev.filter(Boolean).length}/3)</div><div class="btn" data-a="t:n">Catatan</div><div class="btn" data-a="x">Tutup</div></div>${body}</div>`,{closable:true,book:true});
+ m.sel={s:0,b:1,n:2}[tab];paintSel(m);
+ bind(m,{t:v=>notebook(v),x:()=>closeModal(m),c:i=>{S.crossed[i]=!S.crossed[i];notebook('s')}});
+}
+
+/* ---------- memasak ---------- */
+function orderText(o){return RECIPE_NAMES[o.recipe]+': '+RECIPES[o.recipe].map(i=>ING[i][0]).join('›')+(o.fries?' + Kentang':'')+(o.drink?' + '+DRINKS[o.drink]:'')}
+function assembly(){
+ if(G.tray.burger){toast('Sudah ada burger di nampan. Antar atau buang dulu.');return}
+ let st=[];
+ const m=openModal('<div class="box" style="width:450px"></div>',{closable:true,live:true,book:false});
+ const keys=Object.keys(ING);
+ const render=()=>{
+  m.el.firstChild.innerHTML=`<h2>MEJA RAKIT · Patty matang: ${G.patty}</h2><div style="display:flex;gap:10px"><div style="width:240px"><p><b>Pesanan (urut bawah→atas):</b></p>${G.orders.map(o=>`<p>${o.target==='drive'?'Drive-thru':SUSPECTS[o.target].name}: ${orderText(o)}</p>`).join('')||'<p>Tidak ada pesanan.</p>'}</div><div style="flex:1;display:flex;flex-direction:column-reverse;align-items:center;min-height:100px;justify-content:flex-start">${st.map(i=>`<div style="width:90px;background:${ING[i][1]};color:#000;text-align:center;font-weight:bold;font-size:9px;border-radius:4px;border:1px solid #0006">${ING[i][0]}</div>`).join('')}<div style="width:110px;height:3px;background:#ccc;order:-1"></div></div></div><div class="row">${keys.map((k,i)=>`<div class="btn" data-a="i:${k}">${i+1}. ${ING[k][0]}</div>`).join('')}</div><div class="row"><div class="btn" data-a="u">⌫ Lepas</div><div class="btn" data-a="ok">✔ Selesai</div><div class="btn" data-a="x">Keluar</div></div>`;
+  paintSel(m);
+ };
+ const add=k=>{if(st.length>=8)return;if(k==='patty'){if(G.patty<1){Audio2.sfx('bad');toast('Belum ada patty matang! Masak di panggangan.');return}G.patty--}st.push(k);Audio2.sfx('put');render()};
+ const undo=()=>{const k=st.pop();if(k==='patty')G.patty++;render()};
+ m.onClose=()=>{G.patty+=st.filter(i=>i==='patty').length};
+ m.onKey=code=>{const n=/^(Digit|Numpad)([1-6])$/.exec(code);if(n){add(keys[n[2]-1]);return true}if(code==='Backspace'){undo();return true}return false};
+ bind(m,{i:add,u:undo,x:()=>closeModal(m),ok:()=>{
+  if(st.length<2)return toast('Burgernya belum jadi.');
+  G.tray.burger=st;st=[];closeModal(m);
+  const ok=G.orders.some(o=>RECIPES[o.recipe].join()===G.tray.burger.join());
+  Audio2.sfx(ok?'ok':'bad');toast(ok?'Burger jadi, sesuai pesanan!':'Urutannya tidak cocok dengan pesanan mana pun.');
+ }});
+ render();
+}
+function drinkMachine(){
+ if(G.tray.drink){toast('Sudah ada minuman di nampan.');return}
+ let kind=null,level=0,pressing=false,armed=false,ptr=false;
+ const m=openModal('<div class="box" style="width:300px;text-align:center"></div>',{closable:true,live:true});
+ const el=m.el.firstChild;
+ const pickView=()=>{el.innerHTML=`<h2>MESIN MINUMAN</h2><div class="row">${Object.keys(DRINKS).map(k=>`<div class="btn" data-a="d:${k}">${DRINKS[k]}</div>`).join('')}<div class="btn" data-a="x">Keluar</div></div>`;paintSel(m)};
+ const fillView=()=>{el.innerHTML=`<h2>${DRINKS[kind]}</h2><p>TAHAN E (atau tombol di bawah), lepas di garis hijau.</p><div style="position:relative;width:60px;height:110px;margin:4px auto;border:2px solid #fff;border-top:0"><div style="position:absolute;left:0;right:0;bottom:70%;height:20%;background:#3c6a"></div><div class="liq" style="position:absolute;left:0;right:0;bottom:0;height:0;background:${kind==='soda'?'#b23a2a':'#7a4a2a'};opacity:.9"></div></div><div class="btn hold" data-a="h">TAHAN UNTUK ISI</div>`;
+  const h=el.querySelector('.hold');h.onpointerdown=()=>{ptr=true};h.onpointerup=h.onpointerleave=h.onpointercancel=()=>{ptr=false}};
+ m.update=dt=>{
+  if(!kind)return;const down=held.act||ptr;
+  if(!armed){if(!down)armed=true;return}
+  const liq=el.querySelector('.liq');
+  if(down){pressing=true;level+=dt*.45;liq.style.height=Math.min(100,level*100)+'%';if(level>1){Audio2.sfx('bad');toast('Tumpah! Coba lagi.');level=0;pressing=false;armed=false;ptr=false;liq.style.height=0}}
+  else if(pressing){pressing=false;if(level>=.68&&level<=.93){G.tray.drink=kind;Audio2.sfx('ok');toast(DRINKS[kind]+' siap!');closeModal(m)}else{toast(level<.68?'Kurang penuh, lanjutkan.':'Kepenuhan, buang dan ulang.');if(level>.93){level=0;liq.style.height=0}}}
+ };
+ m.onAct=()=>!!kind;
+ bind(m,{d:k=>{kind=k;fillView()},x:()=>closeModal(m),h:()=>{}});
+ pickView();
+}
+function useCooker(arr,type){
+ const lim=14;
+ const i=arr.findIndex(s=>s&&s.t>=5);
+ const stock=type==='patty'?G.patty:G.fries;
+ if(i>=0){
+  if(arr[i].t>lim){arr[i]=null;Audio2.sfx('bad');toast('Gosong! Dibuang.');return}
+  if(stock>=4){toast('Stok matang sudah penuh.');return}
+  arr[i]=null;G[type]++;Audio2.sfx('ok');toast(type==='patty'?'Patty matang diambil.':'Kentang goreng renyah siap.');return;
+ }
+ const e=arr.indexOf(null);
+ if(e<0){toast('Masih dimasak, tunggu sampai bar hijau.');return}
+ arr[e]={t:0};Audio2.sfx('put');
+}
+function deliver(target){
+ const i=G.orders.findIndex(o=>o.target===target);if(i<0)return false;
+ const o=G.orders[i],t=G.tray,bad=[];
+ if(!t.burger||t.burger.join()!==RECIPES[o.recipe].join())bad.push('burger');
+ if(o.fries&&!t.fries&&G.fries<1)bad.push('kentang');
+ if(o.drink&&t.drink!==o.drink)bad.push(DRINKS[o.drink]);
+ if(bad.length){Audio2.sfx('bad');toast('Belum lengkap / salah: '+bad.join(', '));return false}
+ t.burger=null;if(o.fries){if(t.fries)t.fries=false;else G.fries--}if(o.drink)t.drink=null;
+ G.orders.splice(i,1);Audio2.sfx('ding');return true;
+}
+
+/* ---------- interaksi ---------- */
+async function guestMenu(id){
+ const s=SUSPECTS[id],has=G.orders.some(o=>o.target===id);
+ const opts=[...(has?['Antar pesanan']:[]),'Ngobrol','Amati','Sudah'];
+ const c=opts[await dialog(s.name,has?'Pesananku sudah siap?':'Ada apa, Nina?',opts)];
+ if(c==='Antar pesanan'){
+  if(!deliver(id))return;
+  const first=!S.served[id];S.served[id]=true;G.delivered++;
+  await say(s.name,rnd(['Wah, terima kasih! *nyam*','Ini baru burger Natal!','Hangat sekali. Kamu penyelamatku.']));
+  if(first)await say('Nina',`(${s.name} sudah makan. Kalau kuAMATI piringnya, aku tahu dia suka acar atau tidak.)`);
+  if(S.babak===1){
+   nextGuestOrders();
+   if(G.delivered===3&&!G.driveDone)arriveDrive();
+  }
+ }else if(c==='Ngobrol'){
+  const lines=s.talk[Math.min(S.babak,3)];
+  for(const l of lines)await say(s.name,l);
+  G.talked[id]=true;
+  if(S.babak>=2)note(`${s.name} berkata: "${lines[1]}"`);
+ }else if(c==='Amati')await observe(id);
+}
+async function driveWindow(){
+ const o=G.orders.find(o=>o.target==='drive'),d=DRIVE[S.babak];
+ if(!o||!G.car){await say('Nina','Di luar cuma salju berputar. Jalurnya kosong.');return}
+ const c=await dialog(d.name,d.hello,['Serahkan pesanan','Nanti dulu']);
+ if(c!==0||!deliver('drive'))return;
+ await say(d.name,d.bye);G.driveDone=true;G.car.leave=true;if(S.babak>1)note(d.note);
+}
+async function foundEvidence(i){
+ if(!S.ev[i]){S.ev[i]=true;Audio2.sfx('clue');}
+ await say('Nina',evidenceText(i));toast('🔎 Bukti '+(i+1)+' dicatat');
+}
+async function useRadio(){
+ if(S.babak<3){await say('Radio Polisi','...krsss... badai mengganggu sinyal... tetap di dalam ruangan...');return}
+ const n=S.ev.filter(Boolean).length;
+ const c=await dialog('Nina',`Hubungi sheriff dan tuduh sekarang? Bukti ${n}/3, Benny ${S.benny?'ditemukan':'belum'}, tamu hilang ${S.found?'ditemukan':'belum'}.`,['Belum','Tuduh sekarang']);
+ if(c===1){G.tray={burger:null,fries:false,drink:null};startBabak(4)}
+}
+/* daftar objek yang bisa diinteraksi: {x,y,w,h dalam tile, label, fn} */
+function interactables(){
+ const L=[],add=(x,y,w,h,label,fn)=>L.push({x,y,w,h,label,fn});
+ if(G.chase){
+  add(4,12,1,1,G.hidden?'Keluar':'Sembunyi',()=>{G.hidden=!G.hidden;if(G.hidden)place(4,13);P.dir='up';Audio2.sfx('door')});
+  add(11,6,1,1,'Kunci pintu freezer',()=>{if(P.y<7*T){toast('Kunci dari luar, jangan dari dalam!')}else if(G.chase.y<6*T)run(win);else{Audio2.sfx('bad');toast('Dia belum ada di dalam freezer!')}});
+  return L;
+ }
+ const b=S.babak,txt=t=>()=>run(()=>say('Nina',t));
+ add(6,7,2,1,'Meja rakit',assembly);
+ add(8,7,2,1,'Panggangan',()=>useCooker(G.grill,'patty'));
+ add(12,7,2,1,'Penggoreng',()=>useCooker(G.fryer,'fries'));
+ add(13,11,1,1,'Mesin minuman',drinkMachine);
+ add(4,14,1,1,'Buang isi nampan',()=>{G.tray={burger:null,fries:false,drink:null};Audio2.sfx('put');toast('Nampan dikosongkan.')});
+ add(3,10,1,1,'Jendela drive-thru',()=>run(driveWindow));
+ add(14,9,1,1,b>=3?'Radio: tuduh pelaku':'Kasir & radio',()=>run(useRadio));
+ add(15,7,1,1,'Jukebox',()=>{
+  if(b===1){S.jukebox=(S.jukebox+1)%3;Audio2.song=null;Audio2.play(['hangat','lonceng','hangat'][S.jukebox]);toast('♪ '+['Lampu di Tepi Jalan','Lonceng Jingle Burger','Lampu di Tepi Jalan (ulang)'][S.jukebox])}
+  else run(()=>say('Nina','Jukebox-nya... memutar lagu yang tak pernah kupilih. Kabelnya malah sudah tercabut.'))});
+ add(22,7,1,1,'Pohon Natal',txt(b===1?'Aku dan Benny menghiasnya tadi sore. Bintangnya miring, seperti biasa.':b===2?'Bintang di puncaknya sekarang menghadap dinding. Siapa yang memutarnya?':'Separuh lampunya padam. Ada satu topi Santa tergantung di dahan.'));
+ add(30,13,1,1,'Kuda goyang',txt(b===1?'Kuda goyang favorit anak-anak.':'Kuda goyangnya bergerak pelan. Tidak ada angin di sini.'));
+ add(23,1,2,1,'Cermin',txt(b<3?'Nina di cermin: lelah, tapi celemeknya masih bersih.':'Di uap cermin tertulis satu kata dengan jari: "DIAM".'));
+ add(9,1,2,1,'Rak beku',txt(b===1?'Roti, patty, dan es krim. Persediaan aman sampai Tahun Baru.':'Ada satu janggut palsu tergantung di rak. Tadi tidak ada.'));
+ add(4,12,1,1,'Lemari dapur',txt('Cukup lega untuk satu orang bersembunyi.'));
+ for(const id of IDS)if(guestHere(id)){const [x,y]=SEATS[id];add(x,y,2,1,SUSPECTS[id].name,()=>run(()=>guestMenu(id)))}
+ if(b===1)add(10,12,1,1,'Benny',()=>run(()=>say('Benny',rnd(['Patty matang kalau bar-nya hijau. Kalau merah, itu arang.','Urutan burger dibaca dari bawah ke atas.','Sehabis shift kita tukar kado, ya.']))));
+ if(b>=2){
+  add(6,16,1,1,'Jejak di salju',()=>run(async()=>{await foundEvidence(0)}));
+  add(4,18,2,1,'Tempat sampah',()=>run(async()=>{await say('Nina','Kantong sampah tumpah, dan topi kertas Benny tergeletak di salju. Jejak seretan menuju... salju menutupnya.');note('Topi Benny ada di dekat tempat sampah.')}));
+ }
+ add(26,17,3,2,'Van antar',()=>run(async()=>{
+  if(b<3||S.benny)return say('Nina',S.benny?'Van-nya sudah kosong.':'Van antar Jingle Burger, tertimbun salju. Terkunci.');
+  Audio2.sfx('knock');
+  if(!S.key)return say('Nina','Ada ketukan lemah dari dalam van! Terkunci... kunci cadangannya ada di KANTOR.');
+  S.benny=true;Audio2.sfx('door');
+  await talkSeq([['Benny','N-Nina... dingin sekali. Seseorang memukulku dari belakang.'],['Benny','Aku cuma lihat kostum Santa. Masuklah, aku sembunyi di kantor. Hati-hati.']]);
+  note('Benny ditemukan selamat di van antar.');
+ }));
+ add(4,1,2,1,'Laci meja kantor',()=>run(async()=>{
+  if(b<3)return say('Nina','Struk, permen tongkat, dan kunci cadangan van. Tak perlu sekarang.');
+  if(S.key)return say('Nina','Lacinya sudah kuperiksa.');
+  S.key=true;Audio2.sfx('ok');await say('Nina','Kunci cadangan van antar. Kubawa.');note('Mendapat kunci van dari laci kantor.');
+ }));
+ add(20,1,1,1,'Kotak perkakas',()=>run(async()=>{
+  if(b<3||S.crowbar)return say('Nina',S.crowbar?'Linggisnya sudah kubawa.':'Perkakas Benny. Ada linggis, palu, dan lakban.');
+  S.crowbar=true;Audio2.sfx('ok');await say('Nina','Linggis. Mungkin berguna untuk pintu yang macet.');
+ }));
+ add(31,1,1,1,'Lemari pel',()=>run(async()=>{
+  if(b<3||S.found)return say('Nina','Lemari pel. Bau karbol.');
+  Audio2.sfx('knock');
+  if(!S.crowbar)return say('Nina','Ada yang mengetuk dari dalam! Gagangnya diganjal dan macet. Aku butuh linggis, mungkin di kotak perkakas RUANG KARYAWAN.');
+  S.found=true;Audio2.sfx('door');const n=SUSPECTS[S.missing].name;
+  await talkSeq([[n,'Syukurlah! Seseorang membekap mulutku waktu lampu mati.'],[n,'Aku tak lihat wajahnya. Aku kembali ke mejaku.']]);
+  note(`${n} ditemukan di lemari pel toilet. Dia jelas bukan pelakunya.`);
+ }));
+ if(b>=3){
+  add(21,1,1,1,'Kotak sekring',()=>run(()=>foundEvidence(1)));
+  add(6,3,1,1,'Bungkus burger',()=>run(()=>foundEvidence(2)));
+ }else add(21,1,1,1,'Kotak sekring',txt('Sekring-sekring tua. Semuanya normal... untuk saat ini.'));
+ return L;
+}
+function findTarget(){
+ const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[P.dir];
+ const pts=[[P.x+d[0]*22,P.y-8+d[1]*22],[P.x,P.y-6]];
+ const L=interactables();
+ if(G.hidden)return L[0];
+ for(const [px,py] of pts){
+  let best=null,bd=15;
+  for(const o of L){const dx=Math.max(o.x*T-px,0,px-(o.x+o.w)*T),dy=Math.max(o.y*T-py,0,py-(o.y+o.h)*T),k=Math.hypot(dx,dy)+Math.hypot(px-(o.x+o.w/2)*T,py-(o.y+o.h/2)*T)*.01;if(k<bd){bd=k;best=o}}
+  if(best)return best;
+ }
+ return null;
+}
+
+/* ---------- objektif & HUD ---------- */
+function objective(){
+ if(G.chase)return G.hidden?(G.chase.y<6*T?'DIA DI FREEZER! Keluar dan kunci pintunya!':'Diam... tunggu dia masuk freezer.'):(G.chase.y<6*T?'Kunci pintu freezer sekarang!':'Sembunyi di lemari dapur!');
+ if(S.babak===1){
+  const o=G.orders[0];let h='';
+  if(o){
+   if(!G.tray.burger&&G.patty<1)h=G.grill.some(Boolean)?'Tunggu bar hijau, lalu ambil patty.':'Taruh patty di panggangan.';
+   else if(!G.tray.burger)h='Rakit burger di meja rakit.';
+   else if(o.fries&&G.fries<1)h='Goreng kentang di penggoreng.';
+   else if(o.drink&&!G.tray.drink)h='Isi '+DRINKS[o.drink]+' di mesin.';
+   else h=o.target==='drive'?'Antar ke jendela drive-thru (kiri).':'Antar ke '+SUSPECTS[o.target].name+'.';
+  }
+  return `Layani tamu (${IDS.filter(i=>S.served[i]).length}/6)\n${h}`;
+ }
+ if(S.babak===2)return `${S.ev[0]?'✔':'•'} Cari jejak Benny di parkiran belakang\n${Object.keys(G.talked).length>=3?'✔':'•'} Ngobrol dengan tamu (${Math.min(3,Object.keys(G.talked).length)}/3)\n${G.orders.length?'•':'✔'} Selesaikan pesanan (${G.orders.length} tersisa)`;
+ if(S.babak===3)return `${S.ev[1]?'✔':'•'} Periksa sekring di ruang karyawan\n${S.ev[2]?'✔':'•'} Periksa kantor\n${S.benny?'✔':'○'} Cari Benny (opsional)\n${S.found?'✔':'○'} Cari ${SUSPECTS[S.missing].name} (opsional)\n→ Tuduh lewat radio di kasir`;
+ return '';
+}
+function setText(id,t){const e=$(id);if(e.dataset.t!==t){e.dataset.t=t;e.innerText=t}}
+function hud(){
+ const show=scene==='play'&&!stack.length&&!busy;
+ $('hud').style.display=show?'':'none';
+ if(!show){$('prompt').style.display='none';return}
+ setText('obj',objective());
+ setText('ord',G.chase?'':G.orders.map(o=>`▶ ${o.target==='drive'?'DRIVE-THRU':SUSPECTS[o.target].name} — ${orderText(o)}`).join('\n'));
+ const t=G.tray;
+ setText('tray',G.chase?'':`Stok: patty ${G.patty} · kentang ${G.fries}\nNampan: ${[t.burger&&'Burger',t.drink&&DRINKS[t.drink]].filter(Boolean).join(', ')||'kosong'}`);
+ const r=roomAt[Math.floor((P.y-4)/T)]?.[Math.floor(P.x/T)];
+ if(r&&r.f!=='door')setText('room','📍 '+r.n);
+}
+
+/* ---------- gambar ---------- */
+function R(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}
+const santaLook=id=>Object.assign({santa:true},SUSPECTS[id]);
+const NINA={skin:'#c8875a',hair:'#2a1810',top:'#2f8f6a',apron:'#f4ead8',cap:'#d4342c',shoes:'biru',gloves:null};
+const BENNY={skin:'#f0c098',hair:'#c87a30',top:'#d4342c',apron:'#f4ead8',cap:'#ffffff',shoes:'biru',gloves:null};
+/* grid 14x20 piksel-seni, skala s */
+function drawPerson(c,cx,fy,s,L,dir,frame){
+ const ox=Math.round(cx-7*s),oy=Math.round(fy-22*s);
+ const q=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(ox+x*s,oy+y*s,w*s,h*s)};
+ const step=frame%2?1:0,w=L.wide?1:0;
+ const coat=L.santa?'#a81e2c':L.top, shoe={hitam:'#121216',cokelat:'#9a5a28',biru:'#2a3a6a'}[L.shoes]||'#222';
+ // kaki & sepatu
+ q(4,17,2,3-step,L.santa?'#701420':'#333a4a');q(8,17,2,2+step,L.santa?'#701420':'#333a4a');
+ q(3,20-step,3,2,shoe);q(8,19+step,3,2,shoe);
+ q(3,20-step,1,1,L.shoes==='cokelat'?'#d09050':'#777788');q(10,19+step,1,1,L.shoes==='cokelat'?'#d09050':'#777788');
+ // badan
+ q(3-w,10,8+2*w,7,coat);
+ if(L.santa){q(3-w,16,8+2*w,1,'#e8e2d8');q(3-w,14,8+2*w,1,'#181010');if(dir!=='up'){q(6,10,2,4,'#e8e2d8');q(6,14,2,1,'#ffcf40')}}
+ else if(dir!=='up'){q(4,12,6,5,L.apron);q(5,10,1,2,L.apron);q(8,10,1,2,L.apron)}
+ // lengan & sarung tangan
+ q(1-w,10,2,4,coat);q(11+w,10,2,4,coat);
+ if(L.santa){q(1-w,14,2,1,'#e8e2d8');q(11+w,14,2,1,'#e8e2d8')}
+ if(L.gloves){const g=L.gloves==='merah'?'#ff3b30':'#ffffff',o=L.gloves==='merah'?'#4a0505':'#6a7080';
+  for(const x of [0-w,11+w]){q(x,15,3,3,o);q(x+.5,15,2,2.5,g)}}
+ else{q(1,14,2,2,L.skin);q(11,14,2,2,L.skin)}
+ // kepala
+ q(4,4,6,6,L.skin);
+ if(dir==='up'){q(4,4,6,5,L.santa?'#d8d0c8':L.hair)}
+ else{
+  if(!L.santa){q(3,4,1,6,L.hair);q(10,4,1,6,L.hair)}
+  const ex=dir==='left'?[4,7]:dir==='right'?[6,9]:[5,8];
+  q(ex[0],6,1,1,'#181018');q(ex[1],6,1,1,'#181018');
+  if(L.glasses){c.fillStyle='#223';for(const x of ex){q(x-.7,5.3,2.4,.5,'#203050');q(x-.7,7.2,2.4,.5,'#203050')}}
+  if(L.rednose)q(6.3,7,1.4,1.2,'#ff2020');else q(6.6,7,.8,1,'#b06a50');
+  if(L.beard){q(4,8,6,3,L.beard);q(5,11,4,1,L.beard);q(6,8.5,2,.6,'#7a3038')}
+  else if(L.mustache){q(5,8,4,1,L.mustache)}else q(6,8.6,2,.6,'#8a4040');
+ }
+ // topi
+ if(L.santa){q(4,1,6,2,'#d0222e');q(5,0,4,1,'#d0222e');q(9,1,2,1,'#d0222e');q(10,1,2,2,'#fff');q(3,3,8,1.6,'#f4f0e8')}
+ else{q(4,2,6,2,L.cap);q(3,4,8,1,L.cap==='#ffffff'?'#ccc':'#8a1a1a')}
+}
+const FLOORS={checker:['#d9d0bc','#b84a48'],wood:['#8a5a38','#7e5032'],wood2:['#6e5040','#65483a'],carpet:['#3f5a4a','#3a5344'],ice:['#a8c8d8','#9cbccc'],tile:['#b8ccc8','#a6bcb8'],play:['#e0a848','#4a88b0'],snow:['#dfe8f4','#d6e0ee'],door:['#5a3a28','#5a3a28']};
+function drawTile(x,y,sx,sy){
+ if(grid[y][x]){
+  if(y===21){R(ctx,sx,sy,T,T,'#eef4fc');R(ctx,sx,sy+20,T,12,'#b8c8e0');return}
+  R(ctx,sx,sy,T,T,'#5a2a30');R(ctx,sx,sy,T,5,'#2e141c');
+  for(let i=0;i<T;i+=8)R(ctx,sx+i,sy+5,1,27,'#4a2028');
+  R(ctx,sx,sy+27,T,5,'#d8c8a0');
+  // jendela bersalju
+  if((y===0&&[6,11,17,21,26,29].includes(x))||(y===15&&[9,11,16,23,28].includes(x))){
+   R(ctx,sx+3,sy+6,26,20,'#e8d8b0');R(ctx,sx+5,sy+8,22,16,S&&S.babak>=3?'#0c1228':'#1c2c55');
+   for(let i=0;i<7;i++){const fx=(i*37+x*11+time*(8+i))%20,fy=(i*23+time*(12+i*2))%14;R(ctx,sx+5+fx,sy+8+fy,2,2,'#fff')}
+   R(ctx,sx+15,sy+8,2,16,'#e8d8b0');
+   if(S&&S.babak===3&&x===11&&y===15){R(ctx,sx+7,sy+12,5,7,'#a8b8d066');R(ctx,sx+7,sy+10,2,4,'#a8b8d066')}
+  }
+  if(x===3&&y===10){R(ctx,sx+4,sy+2,28,28,'#e8d8b0');R(ctx,sx+8,sy+5,20,22,'#24345e');R(ctx,sx+8,sy+5,20,4,'#d4342c');R(ctx,sx+26,sy+22,6,5,'#b08a50')}
+  return;
+ }
+ const r=roomAt[y][x],c=FLOORS[r.f];
+ R(ctx,sx,sy,T,T,c[0]);
+ if(r.f==='checker'||r.f==='tile'){R(ctx,sx,sy,16,16,c[1]);R(ctx,sx+16,sy+16,16,16,c[1])}
+ else if(r.f==='wood'||r.f==='wood2'){for(let i=0;i<4;i++){R(ctx,sx,sy+i*8,T,1,'#00000030');R(ctx,sx+((x*13+i*11)%28),sy+i*8,1,8,'#00000030')}}
+ else if(r.f==='play'){if((x+y)%2)R(ctx,sx,sy,T,T,c[1])}
+ else if(r.f==='snow'){R(ctx,sx+(x*7+y*13)%28,sy+(x*11+y*5)%28,3,2,'#fff');R(ctx,sx+(x*17+y*3)%28,sy+(x*5+y*19)%28,2,2,'#b8c6de')}
+ else if(r.f==='ice'){R(ctx,sx+(x*9)%20,sy+(y*11)%20,10,1,'#e8f8ff')}
+ else if(r.f==='door'){for(let i=4;i<T;i+=8)R(ctx,sx+i,sy,2,T,'#4a2e20')}
+ else R(ctx,sx+(x*7)%24,sy+(y*9)%24,3,3,c[1]);
+}
+function drawObject(o,sx,sy){
+ const [k,x,y,w,h]=o,W=w*T,H=h*T,b=S.babak,r=(a,bb,cc,d,col)=>R(ctx,sx+a,sy+bb,cc,d,col);
+ const box=(top,side,up=8)=>{r(1,-up+4,W-2,H+up-5,side);r(1,-up,W-2,H-2,top);r(1,-up,W-2,2,'#ffffff44')};
+ const blink=Math.floor(time*2);
+ switch(k){
+  case'meja':box('#d8b078','#8a5a34');r(6,-4,14,6,'#d99a4e');r(24,-4,10,6,'#ffc928');r(38,-4,10,6,'#5fbf4a');r(50,-4,10,6,'#d4342c');r(8,8,48,8,'#c09060');break;
+  case'grill':box('#3a3a44','#777785');for(let i=8;i<W-6;i+=6)r(i,-4,2,22,'#181820');
+   G.grill.forEach((p,i)=>{if(p){const a=10+i*28;r(a,0,18,12,p.t>14?'#181008':p.t>=5?'#6b3a22':'#c86a6a');const s=(time*20+i*9)%14;r(a+4,-4-s,2,3,p.t>14?'#555a':'#fff8');r(a+12,-10-(s+6)%14,2,3,'#fff6')}});break;
+  case'fryer':box('#b8bcc8','#70747e');r(6,-4,22,18,'#d8a830');r(36,-4,22,18,'#d8a830');G.fryer.forEach((p,i)=>{if(p){const a=10+i*30;for(let j=0;j<5;j++)r(a+j*3,0+(j%2)*3,2,10,p.t>14?'#321':p.t>=5?'#ffb020':'#fff0a0')}});break;
+  case'drink':box('#d4342c','#8a1c20',20);r(6,-16,8,8,'#222');r(18,-16,8,8,'#6a3a20');r(9,-8,2,5,'#ddd');r(21,-8,2,5,'#ddd');r(6,2,20,12,'#eee');break;
+  case'trash':box('#607060','#445044');r(4,-10,24,4,'#809080');break;
+  case'lemari':box('#a87040','#704428',22);r(15,-18,2,42,'#503018');r(11,0,2,5,'#ffd060');r(19,0,2,5,'#ffd060');if(G.hidden){r(7,-8,7,3,'#000');r(8,-8,2,2,'#fff');r(12,-8,2,2,'#fff')}break;
+  case'island':box('#c8ccd8','#787c88');r(12,-2,20,12,'#a87848');r(50,0,22,8,'#d99a4e');r(92,-4,14,14,'#d4342c');break;
+  case'counter':box('#b83a3a','#7a2028');r(1,-8,W-2,3,'#f0e0c0');break;
+  case'kasir':box('#b83a3a','#7a2028');r(8,-14,18,14,'#2a2a34');r(10,-12,14,6,b>=3&&blink%2?'#ff5050':'#70ff90');r(3,4,8,14,'#333');r(5,-2,1,6,'#ccc');break;
+  case'jukebox':box('#8a3a8a','#502050',26);r(5,-22,22,14,blink%2?'#ffb040':'#40c0ff');r(7,-4,18,12,'#222');for(let i=0;i<4;i++)r(8+i*5,-2,3,8,'#d8c060');break;
+  case'tree':{r(13,18,6,12,'#6a4020');for(let i=0;i<4;i++)r(12-i*4,-24+i*11,8+i*8,11,i%2?'#1f7a40':'#26904c');
+   const cols=['#ff4040','#ffd040','#40b0ff','#ff80d0'];for(let i=0;i<9;i++){if(b>=3&&i%2)continue;r(8+(i*11)%18,-16+i*4,3,3,cols[(i+blink)%4])}r(13,-31,6,6,'#ffe860');if(b>=3){r(22,4,8,6,'#d0222e');r(28,8,4,4,'#fff')}break}
+  case'table':{r(13,14,6,14,'#444');r(1,2,30,18,'#e8e0d0');r(1,18,30,3,'#a84040');
+   const id=IDS.find(i=>SEATS[i][0]===x-1&&SEATS[i][1]===y);
+   if(id&&S.served[id]){r(5,6,18,10,'#fff');r(9,8,9,6,'#d99a4e');if(!SUSPECTS[id].pickle){r(19,8,3,3,'#2f7d32');r(19,12,3,3,'#2f7d32')}}
+   r(24,3,4,6,'#d4342c');break}
+  case'balls':{r(0,0,W,H,'#2a5a9a');const cols=['#ff5050','#ffd040','#50d060','#ff80d0','#60c0ff'];for(let i=0;i<60;i++)r(5+(i*29)%(W-14),5+(i*47)%(H-14),8,8,cols[i%5]);if(b>=2){r(-10,H-12,8,8,'#ff5050')}break}
+  case'slide':box('#ffd040','#c09020',14);r(8,-10,48,10,'#ff6050');r(20,4,24,50,'#e8e8f0');break;
+  case'horse':{const a=b>=2?Math.round(Math.sin(time*2)*3):0;r(6+a,6,18,10,'#c87838');r(20+a,-4,8,14,'#c87838');r(8+a,16,3,8,'#804818');r(19+a,16,3,8,'#804818');r(3,24,26,3,'#d4342c');break}
+  case'desk':box('#8a6040','#5a3c28');r(8,-14,18,14,'#223');r(10,-12,14,9,b>=3?'#112':'#6ac');r(36,-4,16,12,'#eee');break;
+  case'cabinet':box('#788090','#505868',16);for(let i=0;i<4;i++)r(8,-10+i*16,16,3,'#333');break;
+  case'shelf':box('#90a0b0','#607080',16);for(let i=0;i<H+8;i+=18)for(let j=4;j<W-12;j+=16)r(j,-12+i,11,10,(i+j)%3?'#c8a070':'#e08080');break;
+  case'locker':box('#5a7a9a','#3a5070',24);for(let i=0;i<3;i++){r(i*32+4,-20,24,40,'#6a8aaa');r(i*32+22,0,3,6,'#223')}break;
+  case'toolbox':box('#d85030','#903018');r(10,-12,12,4,'#333');if(!S.crowbar){r(4,4,24,3,'#aaa');r(4,1,3,6,'#aaa')}break;
+  case'fuse':box('#9a9aa2','#60606a',22);r(7,-16,18,24,'#444');for(let i=0;i<6;i++)r(9+(i%2)*9,-13+Math.floor(i/2)*7,5,4,b>=3&&i===3?'#f44':'#4d4');if(b>=3&&!S.ev[1])r(24,10,4,4,blink%2?'#ffe':'#fc4');break;
+  case'bench':box('#a87040','#704428',4);break;
+  case'sink':box('#eef','#aab',6);r(8,0,14,8,'#8ab');r(42,0,14,8,'#8ab');r(4,-30,56,18,'#cde');r(8,-28,4,14,'#fff');if(b>=3){ctx.fillStyle='#456';ctx.font='bold 9px monospace';ctx.fillText('DIAM',sx+22,sy-18)}break;
+  case'stall':box('#5aa090','#3a7064',22);r(8,-6,3,10,'#223');break;
+  case'closet':box('#b09060','#806040',24);r(22,0,3,6,'#321');if(b>=3&&!S.found){r(4,-4,26,4,'#777');if(blink%3===0)r(2,-22,3,8,'#fff')}break;
+  case'dumpster':box('#3a7048','#285034',14);r(3,-18,58,6,'#4a8a58');if(b>=2){r(66,10,14,6,'#fff');r(68,6,10,5,'#d4342c')}break;
+  case'van':box('#d8d8e0','#a0a0b0',18);r(6,-12,24,20,'#345');r(36,-8,52,26,'#e8e8f0');r(40,2,44,8,'#d4342c');r(8,H-12,18,12,'#181820');r(W-28,H-12,18,12,'#181820');r(0,-20,W,5,'#fff');break;
+  case'car':box('#4a6a9a','#2a4a70',8);r(20,-14,52,14,'#6a8aba');r(26,-10,18,10,'#234');r(48,-10,18,10,'#234');r(18,-17,56,5,'#fff');r(10,H-8,14,8,'#111');r(W-24,H-8,14,8,'#111');break;
+  case'lamp':r(14,-36,4,64,'#333');r(8,-44,16,10,'#ffe090');break;
+ }
+}
+let cam={x:0,y:0};
+function drawWorld(){
+ cam.x=Math.round(Math.max(0,Math.min(MAPW*T-480,P.x-240)));cam.y=Math.round(Math.max(0,Math.min(MAPH*T-320,P.y-170)));
+ const x0=Math.floor(cam.x/T),y0=Math.floor(cam.y/T);
+ for(let y=y0;y<=y0+10&&y<MAPH;y++)for(let x=x0;x<=x0+15&&x<MAPW;x++)drawTile(x,y,x*T-cam.x,y*T-cam.y);
+ const b=S.babak;
+ // lampu Natal
+ const cols=['#ff4040','#ffd040','#40ff80','#40b0ff'];
+ for(let i=0;i<60;i++){const wx=15*T+i*9.5,wy=6*T+17+Math.sin(i*.8)*4;if(wx>25*T||(wx>18*T&&wx<19*T)||(wx>24*T&&wx<25*T))continue;R(ctx,wx-cam.x,wy-cam.y,3,4,(b>=3&&i%3)?'#333':cols[(i+Math.floor(time*2))%4])}
+ // label ruangan di dinding
+ ctx.font='bold 9px monospace';ctx.textAlign='center';
+ for(const [t,x,y] of [['KANTOR',6,0],['FREEZER',11,0],['KARYAWAN',19,0],['TOILET',25,0],['JINGLE BURGER',19.5,15],['DRIVE-THRU',3.5,9]]){
+  const w=t.length*5.6+8;R(ctx,x*T-cam.x-w/2,y*T-cam.y+14,w,12,'#2a1018');ctx.fillStyle='#ffd27a';ctx.fillText(t,x*T-cam.x,y*T-cam.y+23)}
+ ctx.textAlign='left';
+ // bukti & jejak di lantai
+ if(b>=2){const sx=6*T-cam.x,sy=16*T-cam.y,c=SUSPECTS[S.culprit].shoes==='hitam'?'#222':'#8a4a1a';
+  for(let i=0;i<3;i++){R(ctx,sx+8+(i%2)*9,sy+i*11,7,9,'#8a9ab8');R(ctx,sx+10+(i%2)*9,sy+i*11+2,3,3,c)}
+  if(!S.ev[0]&&Math.floor(time*3)%2)R(ctx,sx+24,sy+2,4,4,'#ffb000')}
+ if(b>=3){const sx=6*T-cam.x,sy=3*T-cam.y;R(ctx,sx+6,sy+12,20,14,'#f0e0b0');R(ctx,sx+10,sy+14,11,8,'#d99a4e');if(!SUSPECTS[S.culprit].pickle){R(ctx,sx+22,sy+15,3,3,'#2f7d32');R(ctx,sx+22,sy+20,3,3,'#2f7d32')}if(!S.ev[2]&&Math.floor(time*3)%2)R(ctx,sx+4,sy+8,4,4,'#fff')}
+ // urut berdasarkan kedalaman
+ const list=[];
+ for(const o of OBJECTS){const sx=o[1]*T-cam.x,sy=o[2]*T-cam.y;if(sx>510||sy>360||sx+o[3]*T<-30||sy+o[4]*T<-30)continue;list.push({z:(o[2]+o[4])*T-4,d:()=>drawObject(o,sx,sy)})}
+ const person=(x,y,look,dir,frame)=>list.push({z:y,d:()=>{R(ctx,x-cam.x-11,y-cam.y-3,22,5,'#0004');drawPerson(ctx,x-cam.x,y-cam.y+1,2,look,dir,frame)}});
+ for(const id of IDS)if(guestHere(id)){const [tx,ty]=SEATS[id];
+  list.push({z:ty*T+2,d:()=>R(ctx,tx*T-cam.x+4,ty*T-cam.y-4,24,30,'#6a3a24')});
+  person(tx*T+16,ty*T+29,santaLook(id),'down',0);
+  if(G.orders.some(o=>o.target===id))list.push({z:9999,d:()=>bubble(tx*T+16-cam.x,ty*T-24-cam.y+Math.sin(time*4)*2,'!')})}
+ if(b===1){person(10*T+16,12*T+28,BENNY,'left',0)}
+ if(S.benny&&b>=3&&!G.chase)person(4*T+16,4*T+24,BENNY,'right',0);
+ if(G.car){const cx=T*.6-cam.x,cy=G.car.y-cam.y;list.push({z:G.car.y+30,d:()=>{
+  R(ctx,cx,cy-24,48,66,G.car.color);R(ctx,cx+6,cy-14,36,16,'#9ac');R(ctx,cx+28,cy-10,11,11,'#e0b090');R(ctx,cx+27,cy-13,13,4,'#222');R(ctx,cx+6,cy+20,36,14,'#345');R(ctx,cx+4,cy+40,9,4,'#ffe890');R(ctx,cx+35,cy+40,9,4,'#ffe890')}})}
+ if(!G.hidden)person(P.x,P.y,NINA,P.dir,Math.floor(P.walk));
+ if(G.chase){const c=G.chase;if(!c.locked)person(c.x,c.y,santaLook(S.culprit),c.dir,Math.floor(c.walk))}
+ list.sort((a,b)=>a.z-b.z).forEach(e=>e.d());
+ // bar masak
+ const bar=(arr,tx)=>arr.forEach((p,i)=>{if(!p)return;const sx=tx*T-cam.x+6+i*28,sy=7*T-cam.y-22;R(ctx,sx-1,sy-1,24,7,'#000');R(ctx,sx,sy,Math.min(22,p.t/14*22),5,p.t>14?'#e33':p.t>=5?'#4e4':'#fc3')});
+ bar(G.grill,8);bar(G.fryer,12);
+ // salju luar
+ for(let i=0;i<170;i++){const wx=(i*97.3+time*(30+i%5*9))%(MAPW*T),wy=(i*53.7+time*(45+i%7*8))%(MAPH*T),tx=wx/T|0,ty=wy/T|0;
+  if(roomAt[ty]?.[tx]?.f==='snow')R(ctx,wx-cam.x,wy-cam.y,i%4?2:3,i%4?2:3,'#fff')}
+ drawLight();
+}
+function bubble(x,y,t){R(ctx,x-7,y-8,14,15,'#fff');R(ctx,x-2,y+7,4,3,'#fff');ctx.fillStyle='#c02030';ctx.font='bold 13px monospace';ctx.textAlign='center';ctx.fillText(t,x,y+4);ctx.textAlign='left'}
+function drawLight(){
+ const b=S.babak;
+ if(b<2){ctx.fillStyle='rgba(255,160,60,.07)';ctx.fillRect(0,0,480,320);return}
+ let a=b===2?.25:b===3?.76:.82;
+ if(G.chase)a=.84;
+ if(b>=3&&settings.flicker&&G.flick>0)a=Math.floor(time*14)%2?.93:.35;
+ dctx.globalCompositeOperation='source-over';dctx.clearRect(0,0,480,320);dctx.fillStyle=`rgba(6,6,24,${a})`;dctx.fillRect(0,0,480,320);
+ dctx.globalCompositeOperation='destination-out';
+ const L=(x,y,r,s=1)=>{const g=dctx.createRadialGradient(x,y,r*.25,x,y,r);g.addColorStop(0,`rgba(0,0,0,${s})`);g.addColorStop(1,'rgba(0,0,0,0)');dctx.fillStyle=g;dctx.fillRect(x-r,y-r,r*2,r*2)};
+ L(P.x-cam.x,P.y-cam.y-16,G.hidden?70:135);
+ for(const [x,y,r] of [[22.5,7.5,80],[9,7.3,60],[9.5,17,90],[23.5,17,90],[11.5,3,70]])L(x*T-cam.x,y*T-cam.y,r,.65);
+ if(G.chase&&!G.chase.locked)L(G.chase.x-cam.x,G.chase.y-cam.y-16,62,.9);
+ ctx.drawImage(darkCv,0,0);
+}
+function drawExterior(dawn){
+ const g=ctx.createLinearGradient(0,0,0,320);
+ if(dawn){g.addColorStop(0,'#3a4a8a');g.addColorStop(.6,'#e88a80');g.addColorStop(1,'#ffd8a0')}else{g.addColorStop(0,'#070a1c');g.addColorStop(1,'#1c2a50')}
+ ctx.fillStyle=g;ctx.fillRect(0,0,480,320);
+ if(dawn)R(ctx,370,70,44,44,'#fff0b0');
+ for(let i=0;i<24;i++){const x=i*22-10,h=30+(i*37)%40;for(let j=0;j<5;j++)R(ctx,x+12-j*3,215-h+j*h/5,6+j*6,h/5+1,'#0d1c24')}
+ R(ctx,0,212,480,108,'#c8d4ec');R(ctx,0,268,480,30,'#8a98b8');
+ // restoran
+ R(ctx,84,120,312,116,'#8a2a30');for(let y=128;y<236;y+=8)R(ctx,84,y,312,1,'#6a1c24');
+ R(ctx,72,108,336,16,'#e8eef8');R(ctx,80,122,320,6,'#4a141c');
+ R(ctx,156,78,168,30,'#1c0c14');ctx.font='bold 18px monospace';ctx.textAlign='center';ctx.fillStyle=Math.floor(time*3)%11===0?'#804020':'#ffd060';ctx.fillText('JINGLE BURGER',240,99);ctx.textAlign='left';
+ for(const x of [100,154,288,342]){const gl=ctx.createRadialGradient(x+20,175,5,x+20,175,55);gl.addColorStop(0,'rgba(255,190,80,.4)');gl.addColorStop(1,'rgba(255,190,80,0)');ctx.fillStyle=gl;ctx.fillRect(x-35,120,110,110);
+  R(ctx,x-3,149,46,46,'#f0e0c0');R(ctx,x,152,40,40,'#ffc860');R(ctx,x+19,152,2,40,'#8a5a30');R(ctx,x+10,176,9,16,'#b05030');R(ctx,x+11,170,7,7,'#b05030');R(ctx,x-5,193,50,5,'#fff')}
+ R(ctx,216,164,48,72,'#3a1c14');R(ctx,222,170,36,32,'#ffc860');R(ctx,229,210,22,6,'#2a7a40');
+ const cols=['#ff4040','#ffd040','#40ff80','#40b0ff'];for(let i=0;i<32;i++)R(ctx,82+i*10,130+Math.sin(i*1.2)*3,4,5,cols[(i+Math.floor(time*2))%4]);
+ const n=dawn?30:220;
+ for(let i=0;i<n;i++){const x=((i*83.7+time*(dawn?10:60+i%5*20))%500)-10,y=(i*47.3+time*(dawn?18:50+i%6*14))%320;R(ctx,x,y,i%5?2:3,i%5?2:3,'#ffffffcc')}
+}
+
+/* ---------- update ---------- */
+function canSee(ax,ay,bx,by){
+ const n=Math.ceil(Math.hypot(bx-ax,by-ay)/8);
+ for(let i=1;i<n;i++){const x=(ax+(bx-ax)*i/n)/T|0,y=(ay+(by-ay)*i/n)/T|0;if(grid[y][x]||(x===14&&y<13&&y>6))return false}
+ return true;
+}
+function updateChase(dt){
+ const c=G.chase;if(c.locked)return;
+ c.beat-=dt;const d=Math.hypot(P.x-c.x,P.y-c.y);
+ if(c.beat<=0){Audio2.sfx('heart');c.beat=Math.max(.5,Math.min(1.4,d/200))}
+ const inside=c.y<6*T;
+ if(c.wait>0){c.wait-=dt}
+ else{
+  const [tx,ty]=CHASE_PATH[c.i],gx=tx*T+16,gy=ty*T+24,dx=gx-c.x,dy=gy-c.y,l=Math.hypot(dx,dy),sp=55*dt;
+  if(l<=sp){c.x=gx;c.y=gy;if(tx===11&&ty===3){c.wait=7.5;c.dir='up';toast('Dia sedang mengobrak-abrik freezer...')}c.i++;if(c.i>=CHASE_PATH.length){c.i=1;c.wait=1.5}}
+  else{c.x+=dx/l*sp;c.y+=dy/l*sp;c.walk+=dt*5;c.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}
+ }
+ const searching=inside&&c.wait>0;
+ if(!G.hidden&&(d<22||(!searching&&d<95&&canSee(c.x,c.y-6,P.x,P.y-6))))run(caught);
+}
+function update(dt){
+ time+=dt;Audio2.tick();
+ const paused=stack.some(m=>m.pause);
+ if(!paused){
+  for(const t of timers.slice()){t.t-=dt;if(t.t<=0){const i=timers.indexOf(t);if(i>=0){timers.splice(i,1);t.r()}}}
+  const top=stack[stack.length-1];if(top&&top.update)top.update(dt);
+  if(G.toastT>0){G.toastT-=dt;if(G.toastT<=0)$('toast').style.display='none'}
+ }
+ if(Audio2.c){
+  const cooking=scene==='play'&&!paused&&[...(G.grill||[]),...(G.fryer||[])].some(Boolean);
+  const d=Math.hypot(P.x-9*T,P.y-8*T);
+  Audio2.sizzle.g.gain.value=cooking?Math.max(.01,.09-d/5000):0;
+  const out=scene!=='play'||(roomAt[(P.y-4)/T|0]?.[P.x/T|0]?.f==='snow');
+  Audio2.wind.g.gain.value=scene==='ending'?.03:out?.3:.07;
+  Audio2.wind.f.frequency.value=320+Math.sin(time*.6)*140;
+ }
+ if(scene!=='play'||busy||!stack.every(m=>m.live))return;
+ for(const arr of [G.grill,G.fryer])for(const p of arr)if(p){const was=p.t;p.t+=dt;if(was<5&&p.t>=5)Audio2.sfx('ding');if(was<=14&&p.t>14){Audio2.sfx('bad');toast('Ada yang gosong!')}}
+ if(G.car){const g=10*T+8;if(G.car.leave){G.car.y-=90*dt;if(G.car.y<-80)G.car=null}else if(G.car.y>g)G.car.y=Math.max(g,G.car.y-150*dt)}
+ if(stack.length)return;
+ if(!G.hidden){
+  let dx=(held.right?1:0)-(held.left?1:0),dy=(held.down?1:0)-(held.up?1:0);
+  if(dx||dy){
+   P.dir=dx<0?'left':dx>0?'right':dy<0?'up':'down';
+   const k=105*dt/Math.hypot(dx,dy),before=Math.floor(P.walk);
+   if(canStand(P.x+dx*k,P.y))P.x+=dx*k;
+   if(canStand(P.x,P.y+dy*k))P.y+=dy*k;
+   P.walk+=dt*7;if(Math.floor(P.walk)!==before&&before%2)Audio2.sfx('step');
+  }else P.walk=0;
+ }
+ if(G.chase){updateChase(dt);return}
+ // suara samar & kedip
+ G.flick-=dt;G.ambient-=dt;
+ if(S.babak>=2&&G.ambient<=0){
+  G.ambient=7+Math.random()*9;
+  if(S.babak===3){G.flick=.8;Audio2.sfx(rnd(['knock','giggle','thump','step']));if(!S.found&&Math.hypot(P.x-31*T,P.y-2*T)<260){Audio2.sfx('knock');toast('...tok tok... dari arah toilet')}}
+  else Audio2.sfx(rnd(['step','thump','giggle']));
+ }
+ if(S.babak===1&&G.delivered>=6&&!G.queue.length&&!G.orders.length&&G.driveDone)run(endBabak1);
+ if(S.babak===2&&babak2Done())run(endBabak2);
+}
+function frame(now){
+ const dt=Math.min(.05,(now-(frame.last||now))/1000);frame.last=now;
+ update(dt);
+ if(scene==='play')drawWorld();else drawExterior(scene==='ending');
+ hud();
+ const t=(scene==='play'&&!stack.length&&!busy)?findTarget():null;
+ const p=$('prompt');
+ if(t){p.style.display='block';p.textContent='[E] '+t.label;p.style.left=Math.max(60,Math.min(420,(t.x+t.w/2)*T-cam.x))+'px';p.style.top=Math.max(90,t.y*T-cam.y-8)+'px'}else p.style.display='none';
+ requestAnimationFrame(frame);
+}
+
+/* ---------- menu ---------- */
+let menuSel=0;
+function toMenu(){
+ resetRuntime();scene='menu';S=null;Audio2.song=null;Audio2.play('hangat');
+ $('menu').style.display='flex';menuSel=loadSave()?1:0;renderMenu();
+}
+function renderMenu(){
+ const has=!!loadSave();
+ $('menubtns').innerHTML=[['new','Mulai Baru'],['cont','Lanjutkan'],['help','Cara Bermain'],['set','Pengaturan'],['cred','Kredit']].map(([a,t],i)=>`<div class="btn ${a==='cont'&&!has?'off':''} ${i===menuSel?'sel':''}" data-a="${a}">${t}</div>`).join('');
+}
+const MENU={
+ new:async()=>{
+  if(loadSave()){const c=await dialog('Jingle Burger','Mulai baru akan menimpa simpanan lama. Lanjut?',['Batal','Mulai Baru']);if(c!==1)return}
+  startGame(newState())},
+ cont:()=>{const s=loadSave();if(s)startGame(s);else toast('Belum ada simpanan.')},
+ help:()=>helpPanel(),set:()=>settingsPanel(),
+ cred:()=>infoPanel('KREDIT','<p style="text-align:center"><b>BLOODY CHRISTMAS 2</b><br>Game Oleh M.R.F<br><br>Cerita, karakter, pixel art, musik, dan suara: orisinal, seluruhnya dibuat lewat kode.</p>')
+};
+$('menubtns').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||stack.length)return;Audio2.init();Audio2.sfx('blip');menuSel=[...$('menubtns').children].indexOf(b);renderMenu();MENU[b.dataset.a]()};
+function infoPanel(title,html){
+ const m=openModal(`<div class="box" style="width:430px"><h2>${title}</h2>${html}<div class="row"><div class="btn" data-a="x">Tutup</div></div></div>`,{closable:true,pause:true});
+ bind(m,{x:()=>closeModal(m)});
+}
+function helpPanel(){
+ infoPanel('CARA BERMAIN',`<p><b>Gerak:</b> WASD / panah · <b>E</b>: interaksi · <b>Tab</b>: buku · <b>Esc</b>: pause · di HP pakai tombol sentuh.</p>
+ <p><b>Masak:</b> taruh patty di panggangan, ambil saat bar hijau (merah = gosong). Rakit di meja rakit sesuai urutan (tombol 1–6 / ketuk). Kentang di penggoreng, minuman dengan menahan E. Antar lewat tamu atau jendela drive-thru.</p>
+ <p><b>Selidiki:</b> "Amati" tiap tamu untuk melihat sepatu, sarung tangan, dan piringnya. Cari 3 bukti. Hanya satu orang cocok dengan ketiganya.</p>
+ <p><b>Akhir:</b> tuduh lewat radio kasir. Natal Sempurna butuh 3 bukti, Benny, dan tamu hilang ditemukan.</p>`);
+}
+function settingsPanel(){
+ const m=openModal('<div class="box" style="width:320px"></div>',{closable:true,pause:true});
+ const render=()=>{m.el.firstChild.innerHTML=`<h2>PENGATURAN</h2><div class="row">Musik: ${settings.music}<div class="btn" data-a="m:-1">−</div><div class="btn" data-a="m:1">+</div></div><div class="row">Efek suara: ${settings.sfx}<div class="btn" data-a="s:-1">−</div><div class="btn" data-a="s:1">+</div></div><div class="row"><div class="btn" data-a="f">Kedip lampu: ${settings.flicker?'Nyala':'Mati'}</div><div class="btn" data-a="t">Tombol sentuh: ${settings.touch?'Nyala':'Mati'}</div></div><div class="row"><div class="btn" data-a="x">Tutup</div></div>`;paintSel(m)};
+ const upd=()=>{lsSet(SET,settings);Audio2.vol();layout();render()};
+ const clamp=v=>Math.max(0,Math.min(10,v));
+ bind(m,{m:v=>{settings.music=clamp(settings.music+ +v);upd()},s:v=>{settings.sfx=clamp(settings.sfx+ +v);upd()},f:()=>{settings.flicker=!settings.flicker;upd()},t:()=>{settings.touch=!settings.touch;upd()},x:()=>closeModal(m)});
+ render();
+}
+function pauseMenu(){
+ if(stack.some(m=>m.pause))return;
+ const m=openModal(`<div class="box" style="width:220px"><h2>JEDA</h2>${[['r','Lanjut'],['b','Buku Catatan'],['s','Pengaturan'],['h','Cara Bermain'],['q','Menu Utama']].map(([a,t])=>`<div class="btn" data-a="${a}">${t}</div>`).join('')}<p style="font-size:8px;color:#aa90b0">Simpanan otomatis dibuat di awal tiap babak.</p></div>`,{closable:true,pause:true});
+ bind(m,{r:()=>closeModal(m),b:()=>{closeModal(m);notebook()},s:settingsPanel,h:helpPanel,q:toMenu});
+}
+
+/* ---------- debug (F2) ---------- */
+function verify(){
+ const out=[];
+ for(const c of IDS){
+  const s=SUSPECTS[c];
+  const match=IDS.filter(i=>SUSPECTS[i].shoes===s.shoes&&SUSPECTS[i].gloves===s.gloves&&SUSPECTS[i].pickle===s.pickle);
+  const ok=match.length===1&&match[0]===c&&[0,1,2].every(i=>evidenceText(i,c));
+  out.push(`${s.name}: ${ok?'✔ bukti unik':'✘ BENTROK '+match}`);
+ }
+ // jangkauan peta (semua tamu dianggap duduk)
+ const seats=Object.values(SEATS).map(String),free=(x,y)=>grid[y]&&grid[y][x]===0&&!objSolid[y][x]&&!seats.includes(x+','+y);
+ const seen=new Set(['8,9']),q=[[8,9]];
+ while(q.length){const [x,y]=q.pop();for(const [a,b] of [[x+1,y],[x-1,y],[x,y+1],[x,y-1]])if(free(a,b)&&!seen.has(a+','+b)){seen.add(a+','+b);q.push([a,b])}}
+ const targets=[[6,7,2,1],[8,7,2,1],[12,7,2,1],[13,11,1,1],[3,10,1,1],[14,9,1,1],[6,16,1,1],[21,1,1,1],[6,3,1,1],[4,1,2,1],[20,1,1,1],[31,1,1,1],[26,17,3,2],[4,12,1,1],[11,6,1,1],...Object.values(SEATS).map(([x,y])=>[x,y,2,1])];
+ const bad=targets.filter(([x,y,w,h])=>{for(let j=y-1;j<=y+h;j++)for(let i=x-1;i<=x+w;i++){const side=(i>=x&&i<x+w)||(j>=y&&j<y+h);if(side&&seen.has(i+','+j))return false}return true});
+ out.push(bad.length?'✘ Tak terjangkau: '+bad.join(' | '):'✔ Semua titik penting terjangkau');
+ console.log(out.join('\n'));return out;
+}
+function debugPanel(){
+ const old=stack.find(m=>m.debug);if(old)return closeModal(old);
+ const m=openModal('<div class="box" style="width:440px"></div>',{closable:true,pause:true,debug:true});
+ const render=(extra='')=>{m.el.firstChild.innerHTML=`<h2>MODE DEBUG (F2)</h2><p>${S?`Pelaku: <b>${SUSPECTS[S.culprit].name}</b> · Hilang: ${SUSPECTS[S.missing].name} · Babak ${S.babak}`:'Belum ada permainan.'}</p><p>Lompat babak:</p><div class="row">${[1,2,3,4].map(n=>`<div class="btn" data-a="j:${n}">Babak ${n}</div>`).join('')}</div><p>Atur pelaku:</p><div class="row">${IDS.map(i=>`<div class="btn" data-a="c:${i}">${SUSPECTS[i].name}</div>`).join('')}</div><div class="row"><div class="btn" data-a="all">Lengkapi bukti+selamatkan</div><div class="btn" data-a="v">Verifikasi 6 pelaku</div><div class="btn" data-a="x">Tutup</div></div>${extra}`;paintSel(m)};
+ bind(m,{
+  j:n=>{if(scene!=='play'){const s=S||newState();resetRuntime();S=s;scene='play';$('menu').style.display='none'}n=+n;
+   if(n===1){const c=S.culprit,mi=S.missing;S=Object.assign(newState(),{culprit:c,missing:mi})}
+   if(n>=3&&!S.ev[0])S.ev[0]=true;
+   G.tray={burger:null,fries:false,drink:null};startBabak(n)},
+  c:i=>{if(!S){S=newState()}S.culprit=i;if(S.missing===i){S.missing=rnd(IDS.filter(x=>x!==i));S.found=false}if(scene==='play')save();render()},
+  all:()=>{if(!S)return;S.ev=[true,true,true];S.benny=S.found=true;IDS.forEach(i=>{const s=SUSPECTS[i];S.served[i]=true;S.known[i]={shoes:s.shoes,gloves:s.gloves,pickle:s.pickle}});render('<p>Bukti, ciri, Benny, dan tamu hilang dilengkapi.</p>')},
+  v:()=>render(verify().map(t=>`<div>${t}</div>`).join('')),
+  x:()=>closeModal(m)
+ });
+ render();
+}
+
+/* ---------- input ---------- */
+const KEYMAP={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyE:'act',Enter:'act',Space:'act'};
+function press(k){
+ Audio2.init();
+ if(!Audio2.song&&scene==='menu')Audio2.play('hangat');
+ const m=stack[stack.length-1];
+ if(k==='esc'){
+  if(m&&m.closable)closeModal(m);
+  else if(scene==='play')pauseMenu();
+  return;
+ }
+ if(k==='book'){
+  if(m&&m.book)closeModal(m);
+  else if(S&&scene==='play'&&!stack.some(x=>x.pause))notebook();
+  return;
+ }
+ if(m){
+  if(k==='act'){if(m.onAct&&m.onAct())return;const b=btns(m)[m.sel];if(b)b.click()}
+  else{m.sel+=(k==='up'||k==='left')?-1:1;paintSel(m,true)}
+  return;
+ }
+ if(scene==='menu'){
+  if(k==='act'){const b=$('menubtns').children[menuSel];if(b)b.click()}
+  else{menuSel=(menuSel+((k==='up'||k==='left')?4:1))%5;renderMenu()}
+  return;
+ }
+ if(scene==='play'&&!busy&&k==='act'){const t=findTarget();if(t)t.fn()}
+}
+addEventListener('keydown',e=>{
+ if(e.code==='F2'){e.preventDefault();Audio2.init();debugPanel();return}
+ if(e.code==='Tab'){e.preventDefault();if(!e.repeat)press('book');return}
+ if(e.code==='Escape'){e.preventDefault();if(!e.repeat)press('esc');return}
+ const m=stack[stack.length-1];
+ if(m&&m.onKey&&!e.repeat&&m.onKey(e.code)){e.preventDefault();return}
+ const k=KEYMAP[e.code];if(!k)return;e.preventDefault();
+ held[k]=true;if(!e.repeat)press(k);
+});
+addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k)held[k]=false});
+addEventListener('blur',()=>{for(const k in held)held[k]=false});
+document.querySelectorAll('.tb').forEach(b=>{
+ const k=b.dataset.k;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');if(k in held)held[k]=true;press(k)});
+ const up=()=>{b.classList.remove('on');if(k in held)held[k]=false};
+ ['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,up));
+});
+addEventListener('pointerdown',()=>{Audio2.init();if(!Audio2.song&&scene==='menu')Audio2.play('hangat')});
+addEventListener('contextmenu',e=>e.preventDefault());
+
+function layout(){
+ const touch=settings.touch,portrait=innerHeight>innerWidth;
+ const reserve=touch&&portrait?180:0;
+ const s=Math.min(innerWidth/480,(innerHeight-reserve)/320);
+ const st=$('stage');st.style.transform=`scale(${s})`;
+ st.style.left=(innerWidth-480*s)/2+'px';st.style.top=(innerHeight-reserve-320*s)/2+'px';
+ $('touch').style.display=touch?'block':'none';
+}
+addEventListener('resize',layout);
+
+buildMap();layout();toMenu();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
